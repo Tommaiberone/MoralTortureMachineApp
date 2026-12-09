@@ -3,9 +3,10 @@ id: TASK-386
 title: >-
   Confermare il rilascio Android 1.14.0 (versionCode 34) con le correzioni di
   link e condivisioni
-status: Open Points
+status: In Progress
 assignee: []
 created_date: '2026-12-09 21:44'
+updated_date: '2026-12-09 21:55'
 labels:
   - release
   - android
@@ -25,7 +26,13 @@ Il codice di TASK-383 e TASK-384 e' su main come versione 1.14.0 (package.json e
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 L'utente conferma il rilascio
+- [x] #1 L'utente conferma il rilascio
 - [ ] #2 versionCode portato a 34, push su main, pipeline verde e build pubblicata
 - [ ] #3 Le analytics mostrano app_version 1.14.0 su Android
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-09: l'utente ha confermato il rilascio ('Procedi per il resto'). Versione: 1.13.1 (versionCode 33, distribuita il 2026-11-15) -> 1.14.0 (versionCode 34). Stesso contenuto del commit 6df7a5e gia' in produzione sul web; questo push alza solo versionCode e pubblica su Google Play produzione (ADR-017).
+<!-- SECTION:NOTES:END -->
