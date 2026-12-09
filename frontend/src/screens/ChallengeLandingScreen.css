@@ -101,18 +101,3 @@
   margin: 0 0 16px;
 }
 
-.challenge-share-link {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.challenge-share-url {
-  width: 100%;
-  padding: 10px 12px;
-  font-family: var(--font-family);
-  font-size: 13px;
-  background-color: var(--creepy-charcoal);
-  border: 1px solid var(--horror-crimson);
-  color: var(--text-normal);
-}

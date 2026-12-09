@@ -375,25 +375,6 @@
   max-width: 320px;
 }
 
-.results-challenge-link {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.results-challenge-url {
-  width: 100%;
-  padding: 12px;
-  font-family: var(--font-family);
-  font-size: 14px;
-  color: var(--text-highlight);
-  background-color: var(--creepy-dark-gray);
-  border: 2px solid var(--creepy-fog);
-  text-align: center;
-}
-
 .results-challenge-login {
   width: 100%;
   display: flex;
@@ -429,55 +410,6 @@
   text-transform: uppercase;
   text-align: center;
   animation: pulse-glow 3s infinite;
-}
-
-.results-share-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.results-share-button {
-  padding: 12px 20px;
-  border-radius: 0;
-  border: 2px solid var(--creepy-fog);
-  background-color: var(--creepy-dark-gray);
-  cursor: pointer;
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 17px;
-  color: var(--text-normal);
-  letter-spacing: 0.1em;
-  transition: all 0.2s;
-  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
-  text-transform: uppercase;
-}
-
-.results-share-button:hover {
-  background-color: var(--creepy-mid-gray);
-  color: var(--text-highlight);
-  border-color: var(--text-dim);
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
-}
-
-.results-share-button.whatsapp {
-  background-color: #25D366;
-  border-color: #128C7E;
-  color: white;
-}
-
-.results-share-button.whatsapp:hover {
-  background-color: #1DAA5A;
-}
-
-.results-share-button.card-download {
-  background-color: var(--creepy-charcoal);
-  border-color: var(--horror-crimson);
-}
-
-.results-share-button.card-download:hover {
-  background-color: var(--creepy-mid-gray);
-  border-color: var(--horror-blood-red);
 }
 
 /* TASK-156/TASK-241: a single share action (native share sheet with the card

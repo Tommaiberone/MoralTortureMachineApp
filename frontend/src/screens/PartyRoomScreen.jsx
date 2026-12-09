@@ -11,6 +11,8 @@ import QRCode from 'qrcode';
 import { getApiHeaders } from '../utils/session';
 import { trackEvent } from '../utils/analytics';
 import { sharePartyRecapCard } from '../utils/shareCard';
+import { withShareAttribution } from '../utils/attribution';
+import { shareUrlFor, trackShareOutcome } from '../utils/share';
 import './PartyRoomScreen.css';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -188,7 +190,7 @@ const PartyRoomScreen = () => {
 
   useEffect(() => {
     if (room?.status === 'lobby') {
-      QRCode.toDataURL(`${window.location.origin}/party/${roomCode}`, { margin: 1, width: 220 })
+      QRCode.toDataURL(shareUrlFor(`/party/${roomCode}`), { margin: 1, width: 220 })
         .then(setQrDataUrl)
         .catch(() => setQrDataUrl(''));
     }
@@ -697,10 +699,12 @@ const PartyRoomScreen = () => {
                 type="button"
                 className="btn-primary"
                 onClick={async () => {
+                  // TASK-384: the recap used to travel with no link at all.
+                  const recapUrl = withShareAttribution(shareUrlFor('/party'), { source: 'share_card', campaign: 'party_recap' });
                   const method = await sharePartyRecapCard(
-                    awards, room.participants, t('party.recapShareText'), room.groupArchetype,
+                    awards, room.participants, `${t('party.recapShareText')}\n\n${recapUrl}`, room.groupArchetype,
                   );
-                  trackEvent('party_room_recap_shared', { room_code: roomCode, method });
+                  trackShareOutcome('party_room_recap_shared', method, { room_code: roomCode });
                 }}
               >
                 {t('party.shareRecapButton')}

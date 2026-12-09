@@ -167,26 +167,40 @@
   color: var(--text-highlight);
 }
 
-.compare-actions {
+/* TASK-385: the next step right under the verdict - sending the same
+   dilemmas to someone else for participants, taking the test for anyone
+   who was only sent the comparison. */
+.compare-next {
   width: 100%;
-  max-width: 320px;
-  margin-bottom: 20px;
-}
-
-.compare-rematch-link {
+  max-width: 420px;
+  margin-bottom: 30px;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 12px;
+  text-align: center;
 }
 
-.compare-rematch-url {
-  padding: 12px;
+.compare-next-title {
+  margin: 0;
   font-family: var(--font-family);
-  font-size: 13px;
-  color: var(--text-highlight);
-  background-color: var(--creepy-dark-gray);
-  border: 2px solid var(--creepy-fog);
-  text-align: center;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-danger-readable);
+  text-transform: uppercase;
+}
+
+.compare-next-text {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-normal);
+}
+
+.compare-next .compare-login-cta {
+  margin-bottom: 0;
 }
 
 .compare-home-link {

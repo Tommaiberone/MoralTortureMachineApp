@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import SEO from '../components/SEO';
 import PushOptIn from '../components/PushOptIn';
+import ChallengeLinkShare from '../components/ChallengeLinkShare';
 import usePushOpened from '../hooks/usePushOpened';
 import { getAnonymousUserId, getApiHeaders, getAuthenticatedApiHeaders } from '../utils/session';
 import { trackEvent } from '../utils/analytics';
 import { shareDuelCard } from '../utils/shareCard';
 import { withShareAttribution } from '../utils/attribution';
+import { shareUrlFor, trackShareOutcome } from '../utils/share';
+import { navigateToMode } from '../utils/startMode';
 import { AUTH_PROMPT_COPY_VARIANTS, getExperimentVariant } from '../utils/experiments';
 import useAuth from '../auth/useAuth';
 import './ChallengeCompareScreen.css';
@@ -57,7 +60,13 @@ const ChallengeCompareScreen = () => {
         setComparison(data);
         if (!viewTracked.current) {
           viewTracked.current = true;
-          trackEvent('challenge_compare_viewed', { overall_agreement_pct: data.compatibility.overallAgreementPct, challenge_token: token });
+          trackEvent('challenge_compare_viewed', {
+            overall_agreement_pct: data.compatibility.overallAgreementPct,
+            challenge_token: token,
+            // TASK-385: splits participants from people who were sent the
+            // comparison, so the spectator CTA has a denominator.
+            is_participant: Boolean(data.isParticipant),
+          });
         }
         // TASK-14: the login prompt only fires once we know the pair insight
         // is actually still locked, not on every mount/re-fetch.
@@ -119,7 +128,7 @@ const ChallengeCompareScreen = () => {
   }
 
   const { creator, invitee, compatibility } = comparison;
-  const rematchUrl = rematchToken ? `${window.location.origin}/challenge/${rematchToken}` : '';
+  const rematchUrl = rematchToken ? shareUrlFor(`/challenge/${rematchToken}`) : '';
 
   return (
     <main className="compare-screen">
@@ -138,6 +147,58 @@ const ChallengeCompareScreen = () => {
           <p className="compare-archetype-name">{invitee.archetype.name}</p>
         </div>
       </div>
+
+      {/* TASK-385: the moment the result lands is when sending it on is most
+          tempting, so the next step sits right under the verdict instead of
+          below every other block (4 of 80 viewers ever reached it there). */}
+      {comparison.isParticipant ? (
+        <section className="compare-next">
+          <h2 className="compare-next-title">{t('challengeCompare.next_title')}</h2>
+          <p className="compare-next-text">{t('challengeCompare.next_intro')}</p>
+          {rematchLoginRequired ? (
+            <div className="compare-login-cta">
+              <p className="compare-login-cta-text">{t(`challengeCompare.rematch_login_required_text_${authPromptVariant}`)}</p>
+              <button
+                type="button"
+                className="compare-login-cta-button"
+                onClick={() => {
+                  trackEvent('auth_prompt_clicked', { surface: 'challenge_rematch', challenge_token: token, variant: authPromptVariant });
+                  void auth.login(window.location.pathname);
+                }}
+              >
+                {t('challengeCompare.rematch_login_required_button')}
+              </button>
+            </div>
+          ) : !rematchToken ? (
+            <button type="button" className="btn-primary" onClick={handleRematch} disabled={creatingRematch}>
+              {creatingRematch ? t('challengeCompare.rematch_creating') : t('challengeCompare.rematch_button')}
+            </button>
+          ) : (
+            <ChallengeLinkShare
+              url={rematchUrl}
+              shareText={t('challengeCompare.next_share_text')}
+              campaign="duel_rematch"
+              objectType="rematch"
+            />
+          )}
+          <PushOptIn topic="duel" surface="challenge_compare" context="compare" />
+        </section>
+      ) : (
+        <section className="compare-next">
+          <h2 className="compare-next-title">{t('challengeCompare.spectator_title')}</h2>
+          <p className="compare-next-text">{t('challengeCompare.spectator_text')}</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              trackEvent('compare_spectator_cta_clicked', { destination: 'evaluation' });
+              navigateToMode(navigate, 'evaluation', '/evaluation-dilemmas');
+            }}
+          >
+            {t('challengeCompare.spectator_button')}
+          </button>
+        </section>
+      )}
 
       <div className="compare-dimensions">
         <p className="compare-dimension-highlight">
@@ -182,55 +243,15 @@ const ChallengeCompareScreen = () => {
           type="button"
           className="compare-card-download-button"
           onClick={async () => {
-            const taggedUrl = withShareAttribution(window.location.origin, { source: 'share_card', campaign: 'duel_compare' });
+            const taggedUrl = withShareAttribution(shareUrlFor('/'), { source: 'share_card', campaign: 'duel_compare' });
             const shareText = `${t('challengeCompare.share_card_text')}\n\n${taggedUrl}`;
             const method = await shareDuelCard(comparison, shareText);
-            trackEvent('share_card_downloaded', { format: 'duel', method });
+            trackShareOutcome('share_card_downloaded', method, { format: 'duel' });
           }}
         >
           {t('challengeCompare.download_card')}
         </button>
       </div>
-
-      {comparison.isParticipant && (
-      <div className="compare-actions">
-        {rematchLoginRequired ? (
-          <div className="compare-login-cta">
-            <p className="compare-login-cta-text">{t(`challengeCompare.rematch_login_required_text_${authPromptVariant}`)}</p>
-            <button
-              type="button"
-              className="compare-login-cta-button"
-              onClick={() => {
-                trackEvent('auth_prompt_clicked', { surface: 'challenge_rematch', challenge_token: token, variant: authPromptVariant });
-                void auth.login(window.location.pathname);
-              }}
-            >
-              {t('challengeCompare.rematch_login_required_button')}
-            </button>
-          </div>
-        ) : !rematchToken ? (
-          <button type="button" className="btn-primary" onClick={handleRematch} disabled={creatingRematch}>
-            {creatingRematch ? t('challengeCompare.rematch_creating') : t('challengeCompare.rematch_button')}
-          </button>
-        ) : (
-          <div className="compare-rematch-link">
-            <input className="compare-rematch-url" type="text" readOnly value={rematchUrl} onFocus={(e) => e.target.select()} />
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                trackEvent('share_clicked', { channel: 'whatsapp', object_type: 'rematch' });
-                const taggedUrl = withShareAttribution(rematchUrl, { source: 'whatsapp', campaign: 'duel_rematch' });
-                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(taggedUrl)}`);
-              }}
-            >
-              {t('challengeCompare.share_rematch')}
-            </button>
-          </div>
-        )}
-        <PushOptIn topic="duel" surface="challenge_compare" context="compare" />
-      </div>
-      )}
 
       <a className="compare-home-link" href="/">← {t('common.backToHome')}</a>
     </main>

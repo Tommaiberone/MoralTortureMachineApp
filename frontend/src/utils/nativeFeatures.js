@@ -4,7 +4,6 @@
  */
 
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
-import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
 import { isNativePlatform } from './platform';
 
@@ -56,47 +55,6 @@ export const hapticNotification = async (type = 'SUCCESS') => {
       await Haptics.notification({ type });
     } catch (e) {
       console.warn('Haptics not available:', e);
-    }
-  }
-};
-
-/**
- * Condividi contenuto (native share se disponibile)
- */
-export const shareContent = async (title, text, url) => {
-  if (isNativePlatform()) {
-    try {
-      await Share.share({
-        title,
-        text,
-        url,
-        dialogTitle: 'Share your results',
-      });
-      return true;
-    } catch (e) {
-      console.error('Share failed:', e);
-      return false;
-    }
-  } else {
-    // Fallback a Web Share API se disponibile
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text, url });
-        return true;
-      } catch (e) {
-        console.log('Web share cancelled or failed:', e);
-        return false;
-      }
-    } else {
-      // Fallback: copia negli appunti
-      try {
-        await navigator.clipboard.writeText(url || text);
-        alert('Link copied to clipboard!');
-        return true;
-      } catch (e) {
-        console.error('Clipboard write failed:', e);
-        return false;
-      }
     }
   }
 };

@@ -109,3 +109,56 @@ and need meaningful samples before interpreting a change as a trend.
 - Refresh, deep links, expiry, replay, and mobile fallback are safe.
 - Public URLs expose no private data.
 - The experience still works when Groq is unavailable.
+
+## Virality plan (2026-12-09)
+
+Owner: Claude as project lead (user mandate 2026-12-09), hard limit zero cost.
+Decision record: `ADR-168`. Data: 90 days to 2026-12-09.
+
+### The loop today, measured
+
+| Step | Measured | Reading |
+|---|---:|---|
+| New identities per week | 190-230 | ~half of new web users now enter from SEO landings |
+| Result viewed after starting | ~77% | completion gate passes |
+| Result viewer creates a Duel challenge | ~11% | button click; ~8-12% create |
+| Duel link opened by the invitee | 123 of 170 creators | copy link and WhatsApp work |
+| Invitee joins and completes | 42 of 123 | 34% open-to-complete, gate passes |
+| Invitee challenges someone else | 1 of 54 | the loop does not close |
+| Daily Moral Crime real shares | 23 of 311 taps | the rest were dismissed or broken |
+| Result card real shares | 33, bringing 22 new identities | best ratio when a share completes |
+
+### Where it leaked (fixed in 1.14.0)
+
+1. Links built inside the Android app pointed to `https://localhost` (`TASK-383`).
+2. Card shares on Android did nothing; on the web the link was lost with the
+   image or the download (`TASK-384`).
+3. Share events counted taps, including dismissed and broken shares, so the
+   Daily looked like the best share surface when it was not (`TASK-384`).
+4. The Duel comparison hid the "challenge someone else" step at the bottom of
+   the page and gave spectators nothing to do (`TASK-385`).
+5. Spread the guilt and the Party recap sent links with no campaign or no link
+   at all (`TASK-384`).
+
+### Rules for virality work
+
+- Repair a loop before adding a new one: a new mechanic leaks through the
+  same share layer.
+- Measure before/after on completed shares and attributed arrivals, per
+  surface. At ~200 new users a week a copy A/B test needs months; keep A/B
+  tests for changes large enough to show in a few weeks.
+- Every link sent to someone carries a campaign; a share counts only when it
+  completes (`doc-1`, Sharing).
+- Zero cost: client-side code, existing AWS resources, no paid acquisition
+  (`TASK-83` stays closed until D7 passes), no paid services.
+
+### Next steps, in order
+
+1. Release the fixes to Android users (`TASK-386`, needs the user's
+   versionCode confirmation).
+2. Per-surface viral scoreboard on the dashboard (`TASK-388`).
+3. Re-measure the loop after 1.14.0, not before 2026-12-23 (`TASK-389`).
+4. Android image share (`TASK-387`).
+5. SEO visitors: measure them on their own (`TASK-382`), then give them a
+   reason to challenge someone (`TASK-390`).
+6. D7 retention stays the gate for paid acquisition (`TASK-273`).

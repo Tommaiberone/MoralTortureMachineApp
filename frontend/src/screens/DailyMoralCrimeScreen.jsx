@@ -10,6 +10,7 @@ import { getApiHeaders } from '../utils/session';
 import { trackEvent } from '../utils/analytics';
 import { shareDailyCard } from '../utils/shareCard';
 import { withShareAttribution } from '../utils/attribution';
+import { shareUrlFor, trackShareOutcome } from '../utils/share';
 import './DailyMoralCrimeScreen.css';
 
 const nextRefreshLabel = (isoDate, locale) => {
@@ -99,7 +100,7 @@ const DailyMoralCrimeScreen = () => {
     // TASK-225: the real "chose like you" percentage is the headline of the
     // card itself; the accompanying text carries the same stat plus a
     // UTM-tagged link (TASK-33), matching every other game mode's pattern.
-    const taggedUrl = withShareAttribution(new URL('/daily', window.location.origin).toString(), {
+    const taggedUrl = withShareAttribution(shareUrlFor('/daily'), {
       source: 'share_card',
       campaign: 'ask_the_audience',
     });
@@ -107,7 +108,7 @@ const DailyMoralCrimeScreen = () => {
     setShareStatus('');
 
     const method = await shareDailyCard(daily.dilemma, daily.choice, daily.results, shareText);
-    trackEvent('daily_moral_crime_audience_shared', { method });
+    trackShareOutcome('daily_moral_crime_audience_shared', method);
     if (method === 'download') {
       setShareStatus(t('daily.share_card_saved'));
     }

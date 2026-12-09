@@ -6,9 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { getAnonymousUserId, getApiHeaders, getAuthenticatedApiHeaders } from '../utils/session';
 import SEO from '../components/SEO';
 import { GamebookWaitlist } from '../components/GamebookWaitlist';
+import ChallengeLinkShare from '../components/ChallengeLinkShare';
 import { trackEvent } from '../utils/analytics';
 import { trackGoogleAnalyticsEvent } from '../utils/googleAnalytics';
 import { shareOrDownloadCard } from '../utils/shareCard';
+import { shareUrlFor, trackShareOutcome } from '../utils/share';
 import { getShareCreativeVariant, withShareAttribution } from '../utils/attribution';
 import { AUTH_PROMPT_COPY_VARIANTS, getExperimentVariant } from '../utils/experiments';
 import useAuth from '../auth/useAuth';
@@ -197,7 +199,7 @@ const ResultsScreen = () => {
         challenge_token: challenge.challengeToken,
         variant: shareCreativeVariant,
       });
-      setChallengeUrl(`${window.location.origin}/challenge/${challenge.challengeToken}`);
+      setChallengeUrl(shareUrlFor(`/challenge/${challenge.challengeToken}`));
     } catch (error) {
       console.error('Error creating challenge:', error);
       setChallengeError(t('results.challenge_error'));
@@ -332,39 +334,13 @@ const ResultsScreen = () => {
                 {creatingChallenge ? t('results.challenge_creating') : t('results.challenge_button')}
               </button>
             ) : (
-              <div className="results-challenge-link">
-                <input
-                  className="results-challenge-url"
-                  type="text"
-                  readOnly
-                  value={challengeUrl}
-                  onFocus={(event) => event.target.select()}
-                />
-                <div className="results-share-buttons">
-                  <button
-                    className="results-share-button whatsapp"
-                    onClick={() => {
-                      trackEvent('share_clicked', { channel: 'whatsapp', object_type: 'challenge', variant: shareCreativeVariant });
-                      const taggedUrl = withShareAttribution(challengeUrl, { source: 'whatsapp', campaign: 'duel_challenge', content: shareCreativeVariant });
-                      const message = `${challengeShareText}\n\n${taggedUrl}`;
-                      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`);
-                    }}
-                  >
-                    {t('results.whatsapp')}
-                  </button>
-                  <button
-                    className="results-share-button card-download"
-                    onClick={() => {
-                      trackEvent('share_clicked', { channel: 'copy_link', object_type: 'challenge', variant: shareCreativeVariant });
-                      const taggedUrl = withShareAttribution(challengeUrl, { source: 'copy_link', campaign: 'duel_challenge', content: shareCreativeVariant });
-                      navigator.clipboard.writeText(taggedUrl);
-                      alert(t('results.challenge_link_copied'));
-                    }}
-                  >
-                    {t('results.copy_link')}
-                  </button>
-                </div>
-              </div>
+              <ChallengeLinkShare
+                url={challengeUrl}
+                shareText={challengeShareText}
+                campaign="duel_challenge"
+                objectType="challenge"
+                variant={shareCreativeVariant}
+              />
             )}
             {challengeError && <p role="alert" className="results-challenge-error">{challengeError}</p>}
           </div>
@@ -377,10 +353,10 @@ const ResultsScreen = () => {
               type="button"
               className="btn-primary results-share-primary-button"
               onClick={async () => {
-                const taggedUrl = withShareAttribution(window.location.origin, { source: 'share_card', campaign: 'result_share' });
+                const taggedUrl = withShareAttribution(shareUrlFor('/'), { source: 'share_card', campaign: 'result_share' });
                 const shareText = `${t('results.share_text')}\n\n${taggedUrl}`;
                 const method = await shareOrDownloadCard(archetype, 'stories', shareText, data);
-                trackEvent('share_card_downloaded', { format: 'stories', method });
+                trackShareOutcome('share_card_downloaded', method, { format: 'stories' });
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

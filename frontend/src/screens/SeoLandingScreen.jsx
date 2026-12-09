@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import { SEO_LANDINGS } from '../content/seoLandings';
 import { combineSchemas, getBreadcrumbSchema, getFAQSchemaFromItems, getSeoLandingSchema } from '../utils/structuredData';
 import { trackEvent } from '../utils/analytics';
+import { navigateToMode } from '../utils/startMode';
 import './SeoLandingScreen.css';
 
 const destinationForMode = {
@@ -50,12 +51,7 @@ export default function SeoLandingScreen({ landingId, locale }) {
 
   const startMode = () => {
     trackEvent('seo_landing_cta_clicked', { landing: landingId, destination: landing.mode });
-    const tutorialKey = `tutorial_completed_${landing.mode}`;
-    if (localStorage.getItem(tutorialKey) === 'true') {
-      navigate(destinationForMode[landing.mode]);
-      return;
-    }
-    navigate('/tutorial', { state: { mode: landing.mode } });
+    navigateToMode(navigate, landing.mode, destinationForMode[landing.mode]);
   };
 
   return (

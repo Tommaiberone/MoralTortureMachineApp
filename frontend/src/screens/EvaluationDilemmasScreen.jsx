@@ -7,6 +7,8 @@ import { getApiHeaders } from '../utils/session';
 import { getSeenDilemmas, markDilemmaAsSeen } from '../utils/seenDilemmas';
 import SEO from '../components/SEO';
 import { trackEvent } from '../utils/analytics';
+import { withShareAttribution } from '../utils/attribution';
+import { shareMessage, shareUrlFor, trackShareOutcome } from '../utils/share';
 import "./EvaluationDilemmasScreen.css";
 
 // TASK-203: fixed length for every user, superseding TASK-23's 3/5/7
@@ -275,31 +277,17 @@ const EvaluationDilemmasScreen = () => {
   };
 
   const handleSpreadTheGuilt = async () => {
-    trackEvent('dilemma_audience_share_clicked', {
+    // TASK-384: the link is tagged so arrivals from it can be counted (354
+    // taps in 90 days had no attribution at all), and the event fires only
+    // once the share was not abandoned.
+    const url = withShareAttribution(shareUrlFor('/'), { source: 'audience_share', campaign: 'spread_the_guilt' });
+    const method = await shareMessage({ text: t('evaluation.audience_share_text'), url });
+    trackShareOutcome('dilemma_audience_share_clicked', method, {
       mode: 'evaluation',
       dilemma_id: dilemma._id,
       question_number: currentDilemmaCount,
     });
-
-    const shareText = t('evaluation.audience_share_text');
-    try {
-      if (navigator.share) {
-        await navigator.share({ text: shareText, url: window.location.origin });
-        return;
-      }
-    } catch (error) {
-      // AbortError means the user dismissed the share sheet - not a failure,
-      // don't fall back to also copying in that case.
-      if (error?.name === 'AbortError') return;
-      console.warn('Native share failed, falling back to clipboard:', error);
-    }
-
-    try {
-      await navigator.clipboard.writeText(`${shareText} ${window.location.origin}`);
-      alert(t('evaluation.audience_share_copied'));
-    } catch (error) {
-      console.warn('Clipboard copy failed:', error);
-    }
+    if (method === 'copy_link') alert(t('evaluation.audience_share_copied'));
   };
 
   const pieChartData = [

@@ -1187,11 +1187,24 @@ dev table, or `/dev` SSM hierarchy.
 - Generate social cards client-side or from cached deterministic templates:
   `frontend/src/utils/shareCard.js` renders the Stories (9:16) and square
   (1:1) archetype cards on an offscreen canvas, with no AI and no server
-  round trip. `shareOrDownloadCard` (`TASK-32`) tries `navigator.share({files})`
-  (Web Share API) first, so the Android WebView opens the native share sheet
-  with the generated PNG instead of relying on `<a download>`, which does not
-  reliably save a file inside that WebView; it falls back to the anchor
-  download only when file sharing isn't available (mainly desktop browsers).
+  round trip. Since 1.14.0 (`TASK-384`/`ADR-168`) a card share on Android
+  goes out as text and link through `@capacitor/share`, because the WebView
+  implements neither `navigator.share({files})` nor `<a download>` (the
+  `TASK-32` assumption was wrong: every Android card share did nothing);
+  attaching the image there is `TASK-387`. On the web the card is shared as a
+  file via the Web Share API, or downloaded where that is missing, and its
+  text with the link is also copied to the clipboard so the link survives
+  apps that drop text sent with an image.
+- Sharing (global pattern, `TASK-383`/`TASK-384`/`TASK-385`, `ADR-168`):
+  every link sent to another person is built with `shareUrlFor` in
+  `frontend/src/utils/share.js` (public origin `https://moraltorturemachine.com`
+  on native, where `window.location.origin` is `https://localhost`; current
+  origin on the web) and tagged with `withShareAttribution` and a campaign.
+  Text shares go through `shareMessage`, Duel links through the
+  `ChallengeLinkShare` component. A "shared" analytics event fires only for a
+  completed share (`trackShareOutcome`); a dismissed sheet sends
+  `share_sheet_dismissed` and an error `share_failed`, both with `surface`.
+  Share counts before 1.14.0 include dismissed and broken shares.
   `generateShareCardDataUrl` (`TASK-133`) also takes an optional `dimensions`
   array (the same `{subject, value}` shape as the Results radar chart) to draw
   a mini bar chart plus the archetype's `strength`/`blindSpot` lines, since an

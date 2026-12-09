@@ -6599,6 +6599,36 @@ Consequences: no Android rebuild or version change (the prompt does not render i
 Daily prompt, so a Duel prompt view falls in the "unknown" row and a Daily viewer who later subscribes to Duel
 notifications would count as converted too; acceptable while the Duel prompt has no traffic.
 
+### ADR-164 — `analytics-optimize` run of 2026-11-13: Duel and Android improve, the notifications reach nobody yet, `homeModeCopy` crosses the threshold only just (`TASK-223`)
+
+Context: the user asked to redo the analytics test. Same method as `ADR-160` (scoped read-only profile, `build_analytics_overview`
+unmodified, 30 days 2026-10-15 to 2026-11-13; 40,475 product and 32,515 legacy rows, the second figure lower than on 10-24 because
+of TTL expiry). Changes in this window: Web Push (`ADR-161`/`162`), the Daily prompt A/B/C test (`ADR-163`).
+
+Gates (30 days, identities): short-test completion 392/457 = 85.8% (pass; Android 33/48 = 68.8% against 58.2% on 10-24, web 87.8%,
+z = -3.6; 90 days Android 57.1%). Result-to-share 43/391 = 11.0% (fail, up from 8.8%). Duel open-to-complete 17/43 = 39.5% (pass,
+up from 24.5%; landing to join 55.8% against 34.7%). Invitees creating another challenge 0/24, insufficient sample. D7 retention
+4/513 = 0.8% (fail; web 1/464 = 0.2%, Android 3/50 = 6.0%), D1 5.5%. New identities per week 141-228 over the last six weeks
+(228 in the latest, against ~150 before). Daily Moral Crime: 200 voters, 84 shared; 41 of 476 all-time voters voted on more than
+one day (8.6%, was 8.9%).
+
+A/B tests (two-proportion z against the most-exposed variant): `homeModeCopy` hook 228/289 = 78.9% vs direct 221/308 = 71.8%,
+z = 2.02 (90 days, web + Android combined: 80.8% vs 76.5%, z = 2.07). This is the first reading past 1.96, narrowly, after at
+least four looks at the same test (z = -1.55 on 09-30, -0.28 on 10-24), so a corrected threshold (~2.4) is not met; not concluded.
+`partyCreateCopy` dramatic 15/41 = 36.6% vs baseline 7/30 = 23.3%, z = -1.19. `pushDailyPromptCopy` brief 0/12, curiosity 1/16,
+utility 2/12: under the sample floor. `authPromptCopy` and `challengeButtonCopy` (concluded, `ADR-158`) unchanged.
+
+Notifications (since 10-25): 47 people saw a prompt, 5 subscribed (10.6%), 3 received the Daily push (9 deliveries), 0 opened any,
+and all 3 were switched off by auto-silence after the third. No event has ever carried `utm_source=push`. Either nobody taps them
+or the click does not reach the page; the data cannot tell which. The `push-digest` Lambda ran hourly for 14 days with no error.
+A person who ignores the prompt sees it on every visit (up to 7 times), because only an explicit "Not now" is remembered.
+
+Decision: no code changed, no task created, nothing escalated beyond what exists (`TASK-306`, `TASK-275`/`376`, `TASK-58`/`83`).
+`homeModeCopy` is reported to the user as a decision rather than concluded.
+
+Consequences: the push funnel is the weakest part of the loop and should not be read as a retention lever until a real
+notification has been tapped end to end by someone watching.
+
 ### ADR-165 — Analytics flush backs off after a failure instead of retrying at once (`TASK-379`, 2026-11-15)
 
 Context: from 2026-11-12 to 11-15 the API received 230-245k requests a day instead of 1-6k, almost all `OPTIONS /analytics/events`
@@ -6642,6 +6672,93 @@ the whole app: that is the user's explicit choice. Billing data lags by hours, s
 the fast path. A deploy of this stack undoes the kill switch for its own Lambda and API, because Terraform puts back their
 configured concurrency and endpoint. AWS does not document whether requests rejected by throttling or by a disabled endpoint are
 billed.
+
+### ADR-167 — `analytics-optimize` run of 2026-12-09: share falls to 6.2%, mostly from a shift towards SEO traffic; the first push taps arrive; no A/B winner (`TASK-223`)
+
+Context: the user asked for the usual analytics analysis. Same method as `ADR-164` (scoped read-only profile, `build_analytics_overview`
+and `normalize_analytics_event` unmodified, 30 days 2026-11-10 to 2026-12-09, plus 90 days; 39,649 product and 28,924 legacy rows).
+No deploy since 2026-11-15 (`TASK-379` backoff, web 1.13.1 and Android versionCode 33). Daily activity has no gap, so the
+`ADR-166` kill switch did not fire.
+
+Gates (30 days, identities): short-test completion (answered to completed) 474/568 = 83.5% (pass; web 85.0%, Android 39/56 =
+69.6%, z = -2.9; 90 days Android 71.1% vs web 87.7%). Result-to-share 29/470 = 6.2% (fail, down from 11.0%). Duel open-to-complete
+11/29 = 37.9%, one identity under the floor of 30 (90 days 42/123 = 34.1%, pass). Invitees creating another challenge: 90 days 1/54 =
+1.9%, the first reading above the floor. D7 retention 2/694 = 0.3% (fail; 90 days 13/2207 = 0.6%), D1 5.6%. New identities per
+week 230, 200, 191, 216 since 11-09, up from ~150 in October. Daily Moral Crime 59 of 178 revealers shared (33.1%, still the best
+share surface).
+
+The share drop is not lost events from `TASK-379`: `challenge_created`, written by the server, falls with `share_clicked` (web, 21,
+16, 7, 8 identities a week from 11-09). New web identities whose first event is `seo_landing_viewed` went from 19-34 a week in
+October to 52 and 91 in the weeks of 11-23 and 11-30; they share 1/78 results (1.3%) against 17/252 (6.7%) for everyone else. The
+rest fell too (11.1% to 6.7%), but z = 1.8. The aggregate gate now mixes two populations.
+
+A/B tests (two-proportion z against the most-exposed variant): `homeModeCopy` hook 239/301 = 79.4% vs direct 232/310 = 74.8%,
+z = 1.34 (90 days z = 1.56). The z = 2.02 of 11-13 did not hold, which confirms not concluding it then. `partyCreateCopy` 90 days
+z = -0.15. Creative variants 90 days: provocative 15/70, archetype 11/61, radar 10/41, no comparison near 1.96.
+`pushDailyPromptCopy` and `authPromptCopy` under the floor.
+
+Notifications: 61 prompts, 6 subscribers, 6 received the Daily push, 2 opened it (4 `push_notification_opened`). Events tagged
+`utm_source=push` reach the page (8 Daily views, 1 vote, 2 reveals), so the open question of `ADR-164` is answered: the click works;
+the volume is the problem.
+
+Decision: no code changed, no A/B test concluded, nothing escalated beyond what exists (`TASK-306`, `TASK-273`, `TASK-58`/`83`).
+Notes appended to `TASK-306` and `TASK-376`. Created `TASK-382` (Backlog, low): segment result-to-share by entry channel.
+
+Consequences: until `TASK-382` exists, a falling share rate in the aggregate is partly a sign that SEO acquisition is working.
+Read the non-SEO rate before treating it as a product regression.
+
+### ADR-168 — Virality plan: fix the leaks in the existing loops before adding new ones; a share counts only when it completes (`TASK-383`, `TASK-384`, `TASK-385`, user mandate 2026-12-09)
+
+Context: after `ADR-167` the user made Claude the project lead with one goal, make the game viral, and one hard limit, zero cost.
+A 90-day read of what happens to each outbound share (same scoped profile, `normalize_analytics_event` reused) found that the
+loops already built leak before anyone receives them:
+
+- Daily Moral Crime: 311 "shared" events, of which 155 were a dismissed share sheet (`native_share_cancelled`, web), 123 were
+  `download` on Android and 10 `download` on web; 23 real shares. People arriving with `utm_campaign=ask_the_audience`: 3.
+  `ADR-156` and `ADR-160` called the Daily the best share surface (33-44%); that was a measurement artefact, because the event
+  fired on the tap, whatever happened next.
+- Android: the WebView implements neither `navigator.share` nor `<a download>`, so every card share from the app (Daily, result,
+  Duel, Party recap) did nothing, contrary to the assumption in `TASK-32`. And with no `server.hostname` in the Capacitor config,
+  `window.location.origin` is `https://localhost` in the APK: every link the app built for someone else (challenge, rematch, Daily,
+  Spread the guilt, the Party Room QR) was dead on arrival.
+- Spread the guilt (per-dilemma share): 354 taps, link with no UTM, so zero measurable arrivals. The Party recap carried no link.
+- Duel comparison: 80 identities viewed it, 4 ever reached "Rematch someone else" (at the bottom of the page), 1 logged in after
+  the `ADR-063` prompt. Invitees creating another challenge: 1/54 in 90 days. Spectators of a shared comparison had no CTA.
+- What works when it completes: the result card (33 completed native shares, 22 new identities with `result_share`) and the Duel
+  link (copy link and WhatsApp, the only steady source of attributed arrivals).
+
+Options: add new viral mechanics (streak sharing, referral rewards, new modes); run more copy A/B tests; or repair the existing
+loops first. At ~200 new identities a week, copy tests take months (`homeModeCopy` is still inconclusive after 90 days), and new
+mechanics would leak through the same broken share layer.
+
+Decision: repair first, measure before/after rather than A/B.
+
+1. One share layer, `frontend/src/utils/share.js`: `shareUrlFor` builds every link sent to another person from the public origin
+   (`https://moraltorturemachine.com`) on native and from the current origin on the web; `shareMessage` uses `@capacitor/share` on
+   Android (already in the APK, no native change), `navigator.share` on the web, the clipboard otherwise. Card shares on Android go
+   out as text and link (image follows in `TASK-387`); on the web the text and link are also copied to the clipboard, so an app
+   that drops the text, or a desktop download, no longer loses the link.
+2. A share event means a completed share. `daily_moral_crime_audience_shared`, `party_room_recap_shared`, `share_card_downloaded`,
+   `dilemma_audience_share_clicked` and `share_clicked` fire only when the share was not abandoned; `share_sheet_dismissed` and
+   `share_failed` (with `surface`) record the rest. No backend change: the existing funnels and rollups now count real shares from
+   1.14.0 on; numbers before 1.14.0 stay inflated and must not be compared with later ones as if they were the same metric.
+3. Every outbound link carries a campaign: `spread_the_guilt` and `party_recap` are new.
+4. The Duel comparison puts "WHO'S NEXT? / Challenge someone else" right under the verdict for participants, and "YOUR TURN /
+   Get judged" for spectators (`compare_spectator_cta_clicked`, `is_participant` on `challenge_compare_viewed`). The rematch still
+   requires an account as `ADR-063` decided: the data says almost nobody reached the button, so the wall is not the first problem,
+   and the login rule is the user's call.
+5. `ChallengeLinkShare` replaces three drifted copies of "link + WhatsApp + copy link", leading with the native share sheet;
+   `navigateToMode` replaces two copies of the tutorial-or-mode check. `shareContent` in `nativeFeatures.js` (duplicate, no callers)
+   is removed.
+
+Version 1.13.1 -> 1.14.0 (package.json, versionName); versionCode stays 33 until the user confirms the Android release
+(`TASK-386`), so `TASK-383` and the Android half of `TASK-384` stay open until then.
+
+Consequences: the measured share rates of the Daily and of the result screen will drop from 1.14.0 on, because cancelled and
+broken shares stop counting; this is the metric becoming true, not a regression. The next readings are scheduled in `TASK-389`
+(not before 2026-12-23), with `TASK-388` (per-surface viral scoreboard: completed shares, attributed arrivals, arrivals who finish)
+as the tool to read them. Follow-ups: `TASK-387` (Android image share), `TASK-382`/`TASK-390` (SEO visitors). All of it is client
+code: no AWS resource, no paid service.
 
 ## Consequences
 

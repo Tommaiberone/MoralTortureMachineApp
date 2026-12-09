@@ -7,6 +7,7 @@ import AuthButton from '../components/AuthButton';
 import { GamebookWaitlist } from '../components/GamebookWaitlist';
 import { combineSchemas, getWebApplicationSchema, getFAQSchema, getHowToSchema } from '../utils/structuredData';
 import { trackEvent } from '../utils/analytics';
+import { navigateToMode } from '../utils/startMode';
 import { getAnonymousUserId } from '../utils/session';
 import { getExperimentVariant } from '../utils/experiments';
 import './HomeScreen.css';
@@ -37,17 +38,7 @@ const HomeScreen = () => {
 
   const handleNavigation = (mode, route) => {
     trackEvent('mode_selected', { mode, variant: homeModeCopyVariant });
-
-    // Check if tutorial has been completed for this mode
-    const tutorialCompleted = localStorage.getItem(`tutorial_completed_${mode}`);
-
-    if (tutorialCompleted === 'true') {
-      // Go directly to the mode
-      navigate(route);
-    } else {
-      // Go to tutorial first
-      navigate('/tutorial', { state: { mode } });
-    }
+    navigateToMode(navigate, mode, route);
   };
 
   const seoPaths = i18n.language === 'it'

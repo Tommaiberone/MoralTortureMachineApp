@@ -60,7 +60,7 @@
     "ask_audience": "[ ASK THE AUDIENCE ]",
     "ask_audience_hint": "Show them the split. Let them see if they're braver than you.",
     "share_text": "{{pct}}% of people chose like me today. Think you're different:",
-    "share_card_saved": "The card is saved. Attach it wherever you like.",
+    "share_card_saved": "The card is saved and the link is copied. Paste the link next to the image.",
     "next_refresh": "A new moral crime arrives at {{time}}."
   },
   "results": {
@@ -77,7 +77,6 @@
     "share_title": "Share your results",
     "share_text": "I have been judged by the Moral Torture Machine! This is the verdict:",
     "share_primary_button": "Share your verdict",
-    "whatsapp": "WhatsApp",
     "challenge_title": "[ CHALLENGE SOMEONE ]",
     "challenge_intro": "Send this to someone you know. They answer the same dilemmas without seeing your choices, then you both unlock how morally compatible you really are.",
     "challenge_button": "See who's worse than you",
@@ -87,8 +86,6 @@
     "challenge_share_text_archetype": "I just got branded \"{{archetypeName}}\" by the Moral Torture Machine. Think you'd score any better?",
     "challenge_share_text_radar": "My moral radar just got mapped across six dimensions. Yours is still a mystery. Fix that:",
     "challenge_share_text_provocative": "\"{{sharePhrase}}\" That's my verdict. Think you're any better? Prove it:",
-    "challenge_link_copied": "Challenge link copied to clipboard!",
-    "copy_link": "Copy link",
     "challenge_login_required_text_value": "You've already done a Moral Duel before. Sign in to challenge someone else and keep your comparisons.",
     "challenge_login_required_text_urgency": "You've hit the limit for anonymous Duels. Sign in now to challenge as many people as you want.",
     "challenge_login_required_text_curiosity": "Someone new is one sign-in away from finding out how they compare to you.",
@@ -362,9 +359,6 @@
     "share_text_archetype": "I just got branded \"{{archetypeName}}\" by the Moral Torture Machine. Think you'd score any better?",
     "share_text_radar": "My moral radar just got mapped across six dimensions. Yours is still a mystery. Fix that:",
     "share_text_provocative": "\"{{sharePhrase}}\" That's my verdict. Think you're any better? Prove it:",
-    "copy_link": "Copy link",
-    "link_copied": "Link copied!",
-    "whatsapp": "WhatsApp",
     "login_required_title": "[ ONE MORE STEP ]",
     "login_required_text_value": "You've already done a Moral Duel before. Sign in to accept another one and keep your comparisons.",
     "login_required_text_urgency": "This invite won't wait forever - sign in now to accept it before it expires.",
@@ -382,9 +376,8 @@
     "vs": "VS",
     "most_aligned": "Most aligned on: {{dimension}}",
     "most_divergent": "Most divided on: {{dimension}}",
-    "rematch_button": "Rematch someone else",
+    "rematch_button": "Challenge someone else",
     "rematch_creating": "Preparing your rematch...",
-    "share_rematch": "Share rematch on WhatsApp",
     "insight_label": "What this pairing says",
     "login_cta_text": "Sign in to unlock an AI read on what your archetypes together actually mean.",
     "login_cta_button": "Unlock the pair insight",
@@ -393,7 +386,13 @@
     "rematch_login_required_text_value": "A rematch is your next Duel - sign in to start it and keep your comparisons.",
     "rematch_login_required_text_urgency": "Your rematch link won't stay open forever. Sign in now to claim it.",
     "rematch_login_required_text_curiosity": "One sign-in away from your next moral face-off. Ready?",
-    "rematch_login_required_button": "Sign in to continue"
+    "rematch_login_required_button": "Sign in to continue",
+    "next_title": "[ WHO'S NEXT? ]",
+    "next_intro": "Same dilemmas, a new victim. Send them to someone else and find out which of you is worse.",
+    "next_share_text": "I just survived the Moral Torture Machine. Same dilemmas, your turn. Let's see who's worse:",
+    "spectator_title": "[ YOUR TURN ]",
+    "spectator_text": "These two already know how compatible they are. You don't even know your own verdict yet.",
+    "spectator_button": "Get judged"
   },
   "push": {
     "prompt_accept": "Notify me",
@@ -508,7 +507,7 @@
     "rematching": "Creating...",
     "rematchButton": "Play again",
     "shareRecapButton": "Share recap",
-    "recapShareText": "We just played Moral Torture Machine Party Room."
+    "recapShareText": "We just played Moral Torture Machine Party Room. Host your own:"
   },
   "book": {
     "loading": "Opening the case file...",
@@ -522,5 +521,12 @@
     "message": "Moral Torture Machine encountered an unexpected error.",
     "detailsSummary": "Error Details (Development Only)",
     "footer": "If the problem persists, try reloading the page or contact support."
+  },
+  "linkShare": {
+    "url_label": "Challenge link",
+    "send_button": "Send the challenge",
+    "whatsapp": "WhatsApp",
+    "copy_link": "Copy link",
+    "copied": "Link copied. Paste it to someone who deserves it."
   }
 }

@@ -5,10 +5,12 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 
 import SEO from '../components/SEO';
 import PushOptIn from '../components/PushOptIn';
+import ChallengeLinkShare from '../components/ChallengeLinkShare';
 import usePushOpened from '../hooks/usePushOpened';
 import { getAnonymousUserId, getApiHeaders, getAuthenticatedApiHeaders } from '../utils/session';
 import { trackEvent } from '../utils/analytics';
-import { getShareCreativeVariant, withShareAttribution } from '../utils/attribution';
+import { getShareCreativeVariant } from '../utils/attribution';
+import { shareUrlFor } from '../utils/share';
 import { AUTH_PROMPT_COPY_VARIANTS, getExperimentVariant } from '../utils/experiments';
 import useAuth from '../auth/useAuth';
 import './ChallengeLandingScreen.css';
@@ -314,7 +316,7 @@ const ChallengeLandingScreen = () => {
   }
 
   if (step === STEP.TEASER) {
-    const shareUrl = `${window.location.origin}/challenge/${token}`;
+    const shareUrl = shareUrlFor(`/challenge/${token}`);
     // TASK-33: same deterministic per-sharer variant as ResultsScreen, so a
     // creator revisiting their own challenge link keeps seeing/sending the
     // same creative they were originally bucketed into.
@@ -335,39 +337,13 @@ const ChallengeLandingScreen = () => {
         {challenge.isOwnChallenge ? (
           <div className="challenge-own-notice">
             <p className="challenge-own-notice-text">{t('challenge.own_challenge_notice')}</p>
-            <div className="challenge-share-link">
-              <input
-                className="challenge-share-url"
-                type="text"
-                readOnly
-                value={shareUrl}
-                onFocus={(event) => event.target.select()}
-              />
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  trackEvent('share_clicked', { channel: 'whatsapp', object_type: 'challenge', variant: shareCreativeVariant });
-                  const taggedUrl = withShareAttribution(shareUrl, { source: 'whatsapp', campaign: 'duel_challenge', content: shareCreativeVariant });
-                  const message = `${challengeShareText}\n\n${taggedUrl}`;
-                  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`);
-                }}
-              >
-                {t('challenge.whatsapp')}
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  trackEvent('share_clicked', { channel: 'copy_link', object_type: 'challenge', variant: shareCreativeVariant });
-                  const taggedUrl = withShareAttribution(shareUrl, { source: 'copy_link', campaign: 'duel_challenge', content: shareCreativeVariant });
-                  navigator.clipboard.writeText(taggedUrl);
-                  alert(t('challenge.link_copied'));
-                }}
-              >
-                {t('challenge.copy_link')}
-              </button>
-            </div>
+            <ChallengeLinkShare
+              url={shareUrl}
+              shareText={challengeShareText}
+              campaign="duel_challenge"
+              objectType="challenge"
+              variant={shareCreativeVariant}
+            />
             <PushOptIn topic="duel" surface="challenge_created" />
           </div>
         ) : (

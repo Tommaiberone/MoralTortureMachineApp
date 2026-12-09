@@ -101,6 +101,18 @@ Due lezioni pagate per davvero nella sessione che ha creato questa skill
    A/B test recenti, e isola esplicitamente la finestra post-fix (come
    TASK-166 ha fatto per TASK-149) quando stai rimisurando l'effetto di un
    cambiamento specifico.
+3. **Una condivisione conta solo se arriva a qualcuno (ADR-168).** Prima
+   della 1.14.0 gli eventi `*_shared`/`share_card_downloaded`/
+   `share_clicked` partivano al tap, compresi pannelli chiusi
+   (`method=native_share_cancelled`) e download Android che non facevano
+   nulla: due run (ADR-156, ADR-160) hanno cosi' letto il Daily come la
+   superficie che condivide di piu' quando le condivisioni vere erano 23 su
+   311. Per ogni superficie guarda sempre tre numeri insieme: condivisioni
+   completate (per `method`), arrivi attribuiti (prima visita con quella
+   `utm_campaign`) e cosa fanno gli arrivati. Da 1.14.0 gli abbandoni sono
+   in `share_sheet_dismissed`/`share_failed`; non confrontare numeri di
+   share prima e dopo 1.14.0 come se fossero la stessa metrica. Il piano
+   virale e le regole sono in `doc-2` ("Virality plan").
 
 ## 1. Preflight
 

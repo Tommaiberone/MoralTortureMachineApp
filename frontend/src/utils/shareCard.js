@@ -18,6 +18,11 @@
 // population to rank against; fabricating one here would violate the
 // "archetypes are deterministic and testable" product rule.
 
+import { Share } from '@capacitor/share';
+
+import { isNativePlatform } from './platform';
+import { copyToClipboard, isShareCancelled } from './share';
+
 const FONT_FAMILY = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif";
 const DEEP_LINK_LABEL = 'moraltorturemachine.com';
 const DEFAULT_ACCENT = '#8B0000';
@@ -459,17 +464,32 @@ const dataUrlToFile = async (dataUrl, filename) => {
 };
 
 /**
- * TASK-32: `<a download>` does not reliably save a file inside the Android
- * WebView the Capacitor app runs in - there is no Downloads-folder handler
- * by default, so a tap can silently do nothing. This tries the Web Share
- * API's file-sharing (navigator.share({files})), which the WebView's
- * underlying Chrome engine supports without any new Capacitor plugin/native
- * project change (so it needs no Android rebuild), opening the native share
- * sheet directly; only when that is unavailable (most desktop browsers) does
- * it fall back to a plain download link. Returns the method actually used,
+ * TASK-32 tried navigator.share({files}) assuming the Android WebView
+ * supports it; analytics showed it does not (TASK-384: every Android card
+ * share in 90 days ended as 'download', and `<a download>` does nothing in
+ * the WebView). On Android the card therefore goes out as text and link
+ * through @capacitor/share, already in the APK; sharing the image itself
+ * there needs a file on disk (@capacitor/filesystem), tracked separately.
+ *
+ * On the web the card is shared as a file. Many apps drop the text that
+ * travels with an image, and a desktop download has no text at all, so the
+ * text with its link is also copied to the clipboard (best effort: Safari
+ * may refuse it this late in the click). Returns the method actually used,
  * for instrumentation.
  */
 const shareOrDownloadDataUrl = async (dataUrl, filename, shareText) => {
+  if (isNativePlatform()) {
+    try {
+      await Share.share({ text: shareText });
+      return 'native_share';
+    } catch (error) {
+      if (isShareCancelled(error)) return 'native_share_cancelled';
+      console.warn('Native share of card failed:', error);
+      return 'failed';
+    }
+  }
+
+  void copyToClipboard(shareText);
   try {
     const file = await dataUrlToFile(dataUrl, filename);
     if (navigator.canShare?.({ files: [file] })) {
