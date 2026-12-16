@@ -3,10 +3,10 @@ id: TASK-308
 title: >-
   [regression] Build Android APK CI job rotto: sdkmanager non trova piu' il
   pacchetto legacy 'tools'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-18 08:38'
-updated_date: '2026-09-18 08:38'
+updated_date: '2026-09-18 09:11'
 labels: []
 dependencies: []
 priority: high
@@ -21,7 +21,7 @@ Il job 'Build Android APK' in .github/workflows/deploy.yml (step 'Setup Android 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Il job 'Build Android APK' completa con successo su un push che non tocca file Android (replica del problema con packages: espliciti, es. 'platform-tools' + le build-tools/platforms realmente richieste da frontend/android, senza il pacchetto legacy 'tools')
-- [ ] #2 Il fix e' verificato con un run reale della pipeline (push o workflow_dispatch) che produce APK/AAB e il commento con link di download
+- [x] #1 Il job 'Build Android APK' completa con successo su un push che non tocca file Android (replica del problema con packages: espliciti, es. 'platform-tools' + le build-tools/platforms realmente richieste da frontend/android, senza il pacchetto legacy 'tools')
+- [x] #2 Il fix e' verificato con un run reale della pipeline (push o workflow_dispatch) che produce APK/AAB e il commento con link di download
 - [x] #3 La causa e la correzione sono registrate come voce ADR in decision-1
 <!-- AC:END -->

@@ -1,0 +1,30 @@
+---
+id: TASK-262
+title: >-
+  Verificare l'identita' IAM dietro le credenziali AWS statiche della CI, gia'
+  segnalata come non ispezionata in ADR-092
+status: Open Points
+assignee: []
+created_date: '2026-09-04 15:04'
+updated_date: '2026-09-04 15:06'
+labels:
+  - infra
+  - security
+  - decision
+dependencies: []
+priority: high
+ordinal: 158000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+App walkthrough TASK-190 (2026-09-04, agente infra + verifica diretta): deploy.yml/tail-logs.yml dichiarano permissions: id-token:write ma autenticano con i secret statici AWS_ACCESS_KEY_ID/SECRET (nessun role-to-assume in nessun workflow) - il permesso OIDC dichiarato e' morto. ADR-092 aveva gia' segnalato l'identita' dietro quelle chiavi come 'not inspected here', lasciata come domanda aperta. Verifica diretta fatta ora (aws iam list-users/list-attached-group-policies --profile personal): esiste un utente IAM dedicato admin-cli (creato 2026-08-10, access key AKIAYQ72F4S2AJ34XF4N attiva) - NON e' root, ma appartiene al gruppo IAM 'admin' che ha la policy AWS-managed AdministratorAccess allegata: accesso completo e illimitato all'intero account AWS. Per esclusione (gli altri utenti sono Tommaiberone = account personale del proprietario, mtm-analytics-readonly/mtm-ops-alerts-writer/mtm-ops-readonly = utenti scoped gia' noti per gli script delle skill locali, TASK-224), admin-cli e' il candidato quasi certo per le credenziali CI, anche se il valore del secret GitHub non e' verificabile da qui per confermarlo con certezza assoluta. Anche se tecnicamente non root, una chiave statica CI con AdministratorAccess viola nella sostanza il mandato least-privilege di CLAUDE.md ('Apply least-privilege IAM to every new table/service' + evitare le credenziali root per l'automazione di routine) - un compromesso di quella chiave (leak, dipendenza compromessa nella pipeline, ecc.) darebbe controllo completo dell'account.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Verificato quale utente/ruolo IAM sta dietro AWS_ACCESS_KEY_ID/SECRET oggi (root o IAM user dedicato? quali permessi ha davvero?)
+- [ ] #2 Deciso se migrare a OIDC (role-to-assume, sfruttando l'id-token:write gia' dichiarato ma inutilizzato) invece delle chiavi statiche, o se restare su chiavi statiche con un IAM user scoped e la rotazione documentata - entrambe opzioni valide, ma la scelta va fatta esplicitamente
+- [ ] #3 Confermato (via GitHub Actions run log o rotazione della chiave) che admin-cli e' davvero l'identita' dietro AWS_ACCESS_KEY_ID/SECRET nei repo secrets
+<!-- AC:END -->
