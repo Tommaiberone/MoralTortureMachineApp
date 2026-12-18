@@ -3,10 +3,10 @@ id: TASK-394
 title: >-
   CI: eseguire tutti i test backend prima del deploy, non solo
   test_analytics_models
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18 15:51'
-updated_date: '2026-12-18 15:53'
+updated_date: '2026-12-18 16:13'
 labels:
   - ci
   - technical-debt
@@ -23,7 +23,13 @@ Trovato il 2026-12-18 lavorando a TASK-391. In .github/workflows/deploy.yml il p
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Il passo della pipeline esegue tutti i moduli in backend/tests
-- [ ] #2 I test non chiamano servizi reali (AWS, Groq, push) e passano senza credenziali
-- [ ] #3 La pipeline resta verde su main
+- [x] #1 Il passo della pipeline esegue tutti i moduli in backend/tests
+- [x] #2 I test non chiamano servizi reali (AWS, Groq, push) e passano senza credenziali
+- [x] #3 La pipeline resta verde su main
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18: il passo lancia per nome tutti i 15 moduli; AWS_ENDPOINT_URL punta a un indirizzo irraggiungibile, quindi nessun test puo' parlare con AWS. Run 50334094879 verde: 325 test.
+<!-- SECTION:NOTES:END -->

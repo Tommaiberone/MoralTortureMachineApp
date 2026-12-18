@@ -1,10 +1,10 @@
 ---
 id: TASK-392
 title: 'Analytics: escludere le visite del nostro report PageSpeed settimanale'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18 15:33'
-updated_date: '2026-12-18 15:51'
+updated_date: '2026-12-18 16:06'
 labels:
   - analytics
   - bug
@@ -22,7 +22,7 @@ Da ADR-169 (2026-12-18). Ogni settimana growth-intelligence.yml fa caricare home
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Le pagine controllate dal report non mandano piu' eventi analytics (es. parametro nell'URL controllato che il client riconosce)
-- [ ] #2 Una run del report dopo il fix non crea identita' nuove nelle tabelle analytics
+- [x] #2 Una run del report dopo il fix non crea identita' nuove nelle tabelle analytics
 - [x] #3 Test o verifica che un visitatore normale continua a essere tracciato
 <!-- AC:END -->
 
@@ -30,4 +30,6 @@ Da ADR-169 (2026-12-18). Ogni settimana growth-intelligence.yml fa caricare home
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18: il report aggiunge mtm_audit=1 agli URL che controlla e il client non manda eventi quando lo trova; test sugli URL in scripts/test_growth_intelligence.py. AC 2 si verifica con una run reale del report dopo il deploy.
+
+2026-12-18, verifica reale: report lanciato a mano dopo il deploy (run 50332966047, 16:00-16:03 UTC). PageSpeed ha misurato home e landing, mobile e desktop; nelle tabelle analytics 0 identita' nuove nella finestra 16:00-16:12 (prima erano circa 14 a run). Un URL normale o con soli parametri utm resta tracciato.
 <!-- SECTION:NOTES:END -->
