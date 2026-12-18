@@ -454,6 +454,7 @@ resource "aws_iam_role_policy" "github_deploy_frontend" {
           "s3:PutBucketPublicAccessBlock",
           "s3:PutBucketTagging",
           "s3:PutBucketWebsite",
+          "s3:PutLifecycleConfiguration",
         ]
         Resource = local.frontend_bucket
       },

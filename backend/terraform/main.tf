@@ -1356,7 +1356,7 @@ resource "aws_iam_role_policy" "lambda_permissions" {
         # environment/stack_name formula both Terraform roots use), not a
         # remote-state reference.
         Effect = "Allow"
-        Action = ["s3:PutObject"]
+        Action = ["s3:PutObject", "s3:DeleteObject"]
         Resource = [
           "arn:aws:s3:::${var.environment}-${var.stack_name}-frontend/og/profiles/*"
         ]
@@ -1440,6 +1440,12 @@ resource "aws_iam_role_policy" "retention_sweep_permissions" {
           "logs:PutLogEvents"
         ]
         Resource = ["${aws_cloudwatch_log_group.retention_sweep_logs.arn}:*"]
+      },
+      {
+        # Link previews of deleted profiles (TASK-398).
+        Effect   = "Allow"
+        Action   = ["s3:DeleteObject"]
+        Resource = ["arn:aws:s3:::${var.environment}-${var.stack_name}-frontend/og/profiles/*"]
       }
     ]
   })

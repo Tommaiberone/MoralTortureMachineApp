@@ -350,8 +350,12 @@ class ExportAndDeleteAccountTests(unittest.TestCase):
     def test_delete_cascades_all_linked_data_then_removes_cognito_identity(self):
         tables = self._linked_tables()
         cognito_client = Mock()
+        s3_client = Mock()
+        # A preview that cannot be deleted must not stop the account deletion.
+        s3_client.delete_object.side_effect = RuntimeError("s3 down")
         with (
             self._patch_linked_tables(tables),
+            patch.object(backend_module, "s3_client", s3_client),
             patch.object(
                 backend_module,
                 "require_authenticated_user",
@@ -378,6 +382,9 @@ class ExportAndDeleteAccountTests(unittest.TestCase):
         self.assertIn({"sub": "user-sub"}, deleted_keys)
         self.assertIn({"sub": "anon#anon-1"}, deleted_keys)
         tables["moral_profiles_table"].delete_item.assert_called_once_with(Key={"publicId": "profile-1"})
+        s3_client.delete_object.assert_called_once_with(
+            Bucket=backend_module.FRONTEND_BUCKET_NAME, Key="og/profiles/profile-1.html",
+        )
         tables["product_events_table"].delete_item.assert_called_once_with(Key={"eventId": "event-1"})
         tables["analytics_table"].delete_item.assert_called_once_with(
             Key={"sessionId": "session-1", "timestamp": 4000},
@@ -638,11 +645,15 @@ class RetentionSweepTests(unittest.TestCase):
             patch.object(backend_module, "moral_profiles_table", profiles_table),
             patch.object(backend_module, "users_table", users_table),
             patch.object(backend_module, "_delete_account_by_sub", return_value={}) as delete_account,
+            patch.object(backend_module, "s3_client") as s3_client,
         ):
             result = retention_sweep_handler({}, None)
 
         self.assertEqual(result, {"deletedProfiles": 1, "deletedAccounts": 1})
         profiles_table.delete_item.assert_called_once_with(Key={"publicId": "expired-profile"})
+        s3_client.delete_object.assert_called_once_with(
+            Bucket=backend_module.FRONTEND_BUCKET_NAME, Key="og/profiles/expired-profile.html",
+        )
         delete_account.assert_called_once_with("expired-user", "Google_expired")
 
     def test_sweep_keeps_an_account_refreshed_by_recent_authenticated_activity(self):

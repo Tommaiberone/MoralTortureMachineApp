@@ -788,6 +788,22 @@ def _write_profile_og_html(public_id: str, archetype: dict[str, Any], language: 
         logger.exception("Unable to write bot-preview OG HTML for profile %s", public_id)
 
 
+def _delete_profile_og_html(public_ids: list[str]) -> None:
+    """Remove the link previews of deleted profiles (TASK-398).
+
+    Best-effort like the write: a failure must not stop an account deletion,
+    and the bucket expires whatever is left after PROFILE_RETENTION_SECONDS.
+    """
+    for public_id in public_ids:
+        try:
+            s3_client.delete_object(
+                Bucket=FRONTEND_BUCKET_NAME,
+                Key=f"og/profiles/{public_id}.html",
+            )
+        except Exception:
+            logger.exception("Unable to delete a profile's bot-preview OG HTML")
+
+
 def create_moral_profile(anonymous_user_id: str, answers: list, language: str) -> dict[str, Any]:
     """Persist a shareable moral profile (TASK-28) from a completed test.
 
@@ -2530,6 +2546,7 @@ def _delete_linked_account_data(data: dict[str, Any]) -> dict[str, int]:
     caller contributed to it: derived scores, archetypes and pair insights
     would otherwise still retain information about the deleted participant.
     """
+    _delete_profile_og_html([profile["publicId"] for profile in data["profiles"]])
     counts = {
         "moralProfiles": _delete_records(
             moral_profiles_table,
@@ -2643,6 +2660,7 @@ def _sweep_expired_profiles(now_seconds: int) -> int:
                 ExpressionAttributeValues={":expiration_time": expiration_time},
             )
         if int(expiration_time) <= now_seconds:
+            _delete_profile_og_html([profile["publicId"]])
             moral_profiles_table.delete_item(Key={"publicId": profile["publicId"]})
             deleted += 1
     return deleted

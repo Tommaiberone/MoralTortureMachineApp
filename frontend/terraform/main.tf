@@ -84,6 +84,26 @@ resource "aws_s3_bucket_policy" "frontend" {
 }
 
 # Origin Access Control per CloudFront
+# The API writes a small link preview per shared profile (TASK-30) and removes it
+# with the profile. DynamoDB can also expire a profile on its own, so leftovers go
+# after the same 365 days (PROFILE_RETENTION_SECONDS in backend_fastapi.py).
+resource "aws_s3_bucket_lifecycle_configuration" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+
+  rule {
+    id     = "expire-profile-link-previews"
+    status = "Enabled"
+
+    filter {
+      prefix = "og/profiles/"
+    }
+
+    expiration {
+      days = 365
+    }
+  }
+}
+
 resource "aws_cloudfront_origin_access_control" "frontend" {
   name                              = "${var.environment}-${var.stack_name}-oac"
   description                       = "OAC for Moral Torture Machine Frontend (${var.environment})"

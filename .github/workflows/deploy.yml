@@ -435,7 +435,9 @@ jobs:
       - name: Upload to S3
         working-directory: frontend
         run: |
-          aws s3 sync dist/ s3://${{ needs.frontend-infrastructure.outputs.bucket_name }}/ --delete
+          # The API writes og/profiles/ (link previews of shared profiles): they are
+          # not part of the build, so --delete must leave them alone (TASK-398).
+          aws s3 sync dist/ s3://${{ needs.frontend-infrastructure.outputs.bucket_name }}/ --delete --exclude "og/profiles/*"
 
       - name: Invalidate CloudFront cache
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.invalidate_cache == 'true')
