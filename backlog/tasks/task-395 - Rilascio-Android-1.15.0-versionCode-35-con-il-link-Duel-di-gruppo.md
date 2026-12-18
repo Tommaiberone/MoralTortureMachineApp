@@ -4,7 +4,7 @@ title: Rilascio Android 1.15.0 (versionCode 35) con il link Duel di gruppo
 status: In Progress
 assignee: []
 created_date: '2026-12-18 16:16'
-updated_date: '2026-12-18 16:16'
+updated_date: '2026-12-18 16:24'
 labels:
   - release
   - android
@@ -24,7 +24,7 @@ Porta agli utenti Android TASK-391 (un link Duel giocabile da piu' persone): fin
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 L'utente conferma il rilascio
-- [ ] #2 versionCode portato a 35, push su main, pipeline verde e build pubblicata
+- [x] #2 versionCode portato a 35, push su main, pipeline verde e build pubblicata
 - [ ] #3 Le analytics mostrano app_version 1.15.0 su Android
 <!-- AC:END -->
 
@@ -32,4 +32,6 @@ Porta agli utenti Android TASK-391 (un link Duel giocabile da piu' persone): fin
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18: l'utente ha confermato il rilascio ('Vai pubblica'). Versione: 1.14.0 (versionCode 34, distribuita il 2026-12-09) -> 1.15.0 (versionCode 35). Stesso codice gia' online sul web dal commit 45000e3; questo push alza solo versionCode.
+
+2026-12-18: run 50336119068 verde, 'Publish to Google Play (production)' riuscito alle 16:23 UTC. Resta aperto AC 3: controllare nelle analytics che compaia app_version 1.15.0 su Android (con TASK-389, dal 2026-12-23).
 <!-- SECTION:NOTES:END -->

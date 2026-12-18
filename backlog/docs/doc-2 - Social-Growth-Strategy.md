@@ -166,8 +166,8 @@ weekly PageSpeed report no longer counts as visitors (`TASK-392`).
    then decide on Spread the guilt (9 completed shares, 65 dismissed).
    Success signal for the group link: guests beyond the first per link
    (dashboard, Moral Duel tab) and Duel-referred share of new players.
-2. Android release with the group link (1.15.0), needs the user's
-   versionCode confirmation.
+2. Confirm that Android users run 1.15.0, released on 2026-12-18 with the
+   group link (`TASK-395`).
 3. Per-surface viral scoreboard on the dashboard (`TASK-388`).
 4. Android image share (`TASK-387`).
 5. SEO visitors: they start as often as others but finish less; measure them
