@@ -34,6 +34,11 @@ const IDENTIFYING_PROPERTY_KEYS = new Set([
   'previous_room_code',
 ]);
 const SAFE_ATTRIBUTION_VALUE = /^[A-Za-z0-9._+-]{1,120}$/;
+// TASK-392: the weekly growth report has PageSpeed load our own pages with
+// this parameter (audit_url in scripts/growth_intelligence.py). Those loads
+// run this code too and used to be counted as ~14 new players a week.
+const AUDIT_VISIT_PARAM = 'mtm_audit';
+const isAuditVisit = new URLSearchParams(window.location.search).has(AUDIT_VISIT_PARAM);
 
 let queue = [];
 let flushTimer;
@@ -146,6 +151,7 @@ export const flushAnalytics = async ({ keepalive = false } = {}) => {
 const flushOnLeave = () => void flushAnalytics({ keepalive: true });
 
 export const trackEvent = (eventName, properties = {}) => {
+  if (isAuditVisit) return;
   try {
     const identity = getIdentityContext();
     const attribution = getAttribution();

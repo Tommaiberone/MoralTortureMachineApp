@@ -6760,6 +6760,86 @@ broken shares stop counting; this is the metric becoming true, not a regression.
 as the tool to read them. Follow-ups: `TASK-387` (Android image share), `TASK-382`/`TASK-390` (SEO visitors). All of it is client
 code: no AWS resource, no paid service.
 
+### ADR-169 — Interim reading after 1.14.0: shares are now counted correctly and are few; the next lever is a Duel link that more than one person can play (analysis, 2026-12-18)
+
+Context: the user asked for the analysis again 8.7 days after the 1.14.0 web deploy, before the date set in `TASK-389` (2026-12-23),
+so this is an interim reading and `TASK-389` stays open. Same method as `ADR-167` (read-only scoped profile, backend functions reused).
+
+Gates, 30 days to 2026-12-18 unless noted: completion 461/571 = 80.7% (gate 60%, passes); result-to-share 20/454 = 4.4% (gate 15%,
+fails; the window mixes the pre- and post-1.14.0 definitions, and after 1.14.0 alone it is 4/152 = 2.6%); Duel open-to-complete 7/16
+(under the sample floor; 90 days 37/107 = 34.6%, passes); D1 42/879 = 4.8%; D7 5/691 = 0.7% (gate 12-15%, fails); invitees creating
+another challenge 1/48 in 90 days.
+
+Shares after 1.14.0, completed vs dismissed: Spread the guilt 9 vs 65, Daily 8 (one an Android `download`, which does nothing) vs 15, result card 5 vs 1, Duel link 6 vs 1. On Android
+12 share sheets opened, all reported as dismissed (5 identities on each of two surfaces), so the sheet now opens there, but no
+completed native share has been recorded yet. Arrivals: 0 from `spread_the_guilt` and from the Daily.
+
+New identities brought by another player (invite campaign, or first contact on a Duel link), report visits removed: 118/2216 = 5.3% in
+90 days; 36/823 = 4.4% in the 30 days before 1.14.0; 6/261 = 2.3% after (z = -1.5, not significant). The game is far from viral: 100
+new players bring about 5 more, and the 1.14.0 repairs have not visibly moved that.
+
+Two findings change the plan:
+
+- A Duel link works for one guest only (`join_challenge` returns 409 to a second identity). Of 97 guests who opened a Duel link in 90
+  days, 35 found it already taken and 1 of them joined; of the 62 who found it free, 47 joined and 36 completed. The data cannot tell a
+  second friend from the same person reopening the link in another browser.
+- The weekly `growth-intelligence.yml` run makes PageSpeed Insights load the home page and the SEO landings, and each load creates a new
+  one-event identity: 178 in 13 weeks, about 14 a week (control, same windows 24 hours later: 1). They inflate new users and the D1/D7
+  denominators, and made `/ethical-dilemmas` look broken (51 of its 64 entrants were the report). Without them, search visitors start
+  playing as often as everyone else (74% vs 76% see a dilemma) but finish less (45% vs 61%) in the last 30 days.
+
+Corrections to earlier records: `ADR-167` and `TASK-382` give SEO entrants as 19-34 a week in October; those values belong to late October
+to mid November, and they include the report visits (real: 7-22, then 40, 79 and 62 in the weeks of 11-23, 11-30 and 12-07). The line in
+`ADR-167` calling the Daily "still the best share surface" is superseded by `ADR-168`.
+
+A/B tests: no winner. `homeModeCopy` hook 688/873 vs direct 643/843 (90 days, z = 1.26); `partyCreateCopy` z = 0.29;
+`pushDailyPromptCopy` z = 1.27; creative variants under significance. `challengeButtonCopy` shows rival 15/56 vs direct 143/1063
+(z = 2.79) over 90 days, but the test ended with `ADR-158`: in the two weeks when the variants really ran together rival has 6/36 and
+direct 6/27, so it is not reopened.
+
+Decision: no code changed and no test concluded in this run. Proposed order: `TASK-391` (a Duel link playable by several people; it
+changes a public API and stored data, so it waits for the user's go), then `TASK-392` (stop counting our own report), then `TASK-388`.
+Nothing is done on `/ethical-dilemmas`. Spread the guilt is re-read on 2026-12-23 before deciding whether to change or remove it.
+`TASK-383`, `TASK-384` and `TASK-386` are closed: the release pipeline is green and 15 Android identities run 1.14.0.
+
+Consequences: until `TASK-392` ships, subtract about 14 identities a week from new web users and read SEO landing rates without one-event
+visits born during the report run.
+
+### ADR-170 — One Duel link, many guests: each later guest gets a sibling challenge; our own page audits are no longer counted (`TASK-391`, `TASK-392`, 2026-12-18)
+
+Context: `ADR-169` found that a Duel link serves one guest only (35 of 97 guests found it taken, 1 of them joined), and that our weekly
+PageSpeed report creates about 14 false identities a week. The user approved both changes on 2026-12-18.
+
+Options for the link:
+
+- Several invitee rows on one challenge. Rejected: `compare`, rematch, pair insight, push and deletion all assume one pair per token, and
+  the app in the store (1.14.0) reads that shape.
+- A new "group" object with its own table. Rejected: new resource, new IAM, and a second copy of the Duel flow.
+- A sibling challenge for each later guest. Chosen: the existing pair flow stays as it is, and one group is just several pairs.
+
+Decision:
+
+- The first guest still plays the link's own challenge. Each later guest gets a sibling with the same creator, dilemmas and expiry. Its
+  token is an HMAC of the guest's anonymous ID keyed by the link token, so a retry or a reopened link always finds the same sibling, and
+  the token cannot be guessed or traced back to a person. Siblings and their participant rows carry `groupToken` (the link's token).
+- `POST /challenges/{token}/join?group=true` asks for this behaviour. Without the parameter a second guest still gets 409, which is what
+  apps up to 1.14.0 expect. A link takes at most 50 guests in all, so a public link cannot grow without limit.
+- When a guest finishes, one small row (`guest#<token>`, dimension averages only, same expiry) is written under the link's token. The
+  comparison reads those rows to show the group. The creator sees the list of guests by archetype and agreement; a guest sees only their
+  own rank and the total. Nobody sees another guest's answers, email or ID.
+- The creator can send the same link again from the comparison screen. This creates no challenge, so it needs no login. `ADR-063` is
+  unchanged: guests need an account from their second Duel, and a rematch always does.
+- People who only watch a comparison can now play the same challenge if the link still accepts guests.
+- The dashboard counts Duel links by how many guests they reached (`interactionBreakdowns.duelGuestNumber`), from a validated
+  `guest_number` (1-50) on `challenge_joined_client`. No token is stored.
+- Pages opened with `?mtm_audit=1` send no analytics; `scripts/growth_intelligence.py` adds it to every PageSpeed URL. Past false
+  identities stay in the data and are subtracted by hand as `ADR-169` describes.
+
+Consequences: no new AWS resource, permission or index; each further guest costs a few on-demand writes, the same as a normal Duel. Links
+whose first guest finished before this deploy have no result row for that person, so their group list omits them until the link expires
+(30 days). App version 1.14.0 -> 1.15.0, `versionCode` stays 34: the web has the new flow from this deploy, Android only after a release
+that the user must confirm. `TASK-389` must read the Duel before and after 2026-12-18 separately.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,

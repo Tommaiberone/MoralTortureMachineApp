@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-09 21:44'
+updated_date: '2026-12-18 15:34'
 labels:
   - analytics
   - growth
@@ -28,3 +29,9 @@ Da ADR-168 (2026-12-09): le analisi precedenti hanno letto il Daily Moral Crime 
 - [ ] #3 Funziona anche sul percorso a rollup (analytics_daily_aggregates) o dichiara esplicitamente perche' resta Scan-derived
 - [ ] #4 Test backend aggiornati
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18: la routine del 2026-12-16 l'aveva quasi scritto ma si e' fermata per il limite di utilizzo prima del commit; non e' rimasto nulla su origin, va rifatto.
+<!-- SECTION:NOTES:END -->

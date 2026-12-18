@@ -57,6 +57,7 @@ from backend.src.backend_fastapi import (  # noqa: E402
     _unescape_analytics_aggregate_segment,
     analytics_overview,
     build_analytics_overview,
+    build_interaction_breakdowns,
     enforce_zero_cost_burst_guard,
     infer_platform,
     ingest_analytics_events,
@@ -1356,6 +1357,31 @@ class AnalyticsOverviewTests(unittest.TestCase):
         self.assertEqual(breakdowns["authPromptCtr"], [
             {"surface": "results_challenge", "shown": 3, "clicked": 1, "clickThroughPct": 33.3},
         ])
+
+    def test_duel_guest_numbers_match_on_both_paths_and_ignore_impossible_values(self):
+        """TASK-391: joins by position on the link, from the Scan path and
+        from the write-time aggregates."""
+        now_ms = 1785369600000
+        events = [
+            normalize_analytics_event(
+                {"eventId": str(uuid.uuid4()), "anonymousUserId": f"guest-{index}", "occurredAt": now_ms,
+                 "actionType": "challenge_joined_client", "platform": "web", "properties": properties},
+                "product",
+            )
+            for index, properties in enumerate((
+                '{"guest_number": 1}', '{"guest_number": 1}', '{"guest_number": 2}',
+                '{}', '{"guest_number": 9999}', '{"guest_number": "x"}', '{"guest_number": true}',
+            ))
+        ]
+        expected = [{"guestNumber": 1, "count": 2}, {"guestNumber": 2, "count": 1}]
+        self.assertEqual(build_interaction_breakdowns(events)["duelGuestNumber"], expected)
+
+        merged: dict[str, int] = {}
+        for event in events:
+            for attribute_name, delta in _scalar_aggregate_increments(event).items():
+                merged[attribute_name] = merged.get(attribute_name, 0) + delta
+        parsed = parse_scalar_aggregate_items([{"dayKey": _analytics_day_key(now_ms), **merged}], "all")
+        self.assertEqual(parsed["interactionBreakdowns"]["duelGuestNumber"], expected)
 
     def test_viral_coefficient_joins_completions_to_channel_via_utm_not_token(self):
         now_ms = 1785369600000

@@ -6,6 +6,7 @@ title: >-
 status: Backlog
 assignee: []
 created_date: '2026-12-09 21:06'
+updated_date: '2026-12-18 15:34'
 labels:
   - growth
   - analytics
@@ -28,3 +29,9 @@ Trovato nell'analisi analytics del 2026-12-09 (ADR-167). Il result-to-share e' s
 - [ ] #2 Il segmento si calcola dal primo evento dell'identita' gia' raccolto (seo_landing_viewed, challenge_opened, party_room_joined), senza nuovi eventi client ne' dati personali
 - [ ] #3 Una run di analytics-optimize puo' leggere il gate sul solo traffico non-SEO e confrontarlo con le run precedenti
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18 (ADR-169): correzione. I 19-34 ingressi SEO a settimana sono di fine ottobre-meta' novembre, non di ottobre, e comprendono circa 12 visite a settimana del nostro report PageSpeed (TASK-392). Valori veri: 40, 79, 62 nelle settimane del 23/11, 30/11, 07/12. Negli ultimi 30 giorni iniziano come gli altri (74% contro 76%) ma finiscono meno (45% contro 61%).
+<!-- SECTION:NOTES:END -->

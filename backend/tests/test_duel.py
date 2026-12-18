@@ -914,5 +914,252 @@ class RematchChallengeTests(unittest.TestCase):
         self.assertTrue(request.state.expected_business_error)
 
 
+class FakeTable:
+    """Just enough DynamoDB to play a whole Duel: the key, put conditions,
+    update and query expressions the Duel endpoints actually use."""
+
+    def __init__(self, *key_names):
+        self.key_names = key_names
+        self.rows = {}
+
+    def _key(self, item):
+        return tuple(item[name] for name in self.key_names)
+
+    def get_item(self, Key):
+        row = self.rows.get(self._key(Key))
+        return {"Item": dict(row)} if row else {}
+
+    def put_item(self, Item, ConditionExpression=None, ExpressionAttributeValues=None):
+        existing = self.rows.get(self._key(Item))
+        if ConditionExpression and existing:
+            resumes_own_row = (
+                "anonymousUserId = :who" in ConditionExpression
+                and existing.get("anonymousUserId") == ExpressionAttributeValues[":who"]
+                and "submittedAt" not in existing
+            )
+            if not resumes_own_row:
+                raise conditional_check_failed()
+        self.rows[self._key(Item)] = dict(Item)
+
+    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues,
+                    ExpressionAttributeNames=None, ConditionExpression=None, ReturnValues=None):
+        row = self.rows[self._key(Key)]
+        if ConditionExpression == "attribute_not_exists(submittedAt)" and "submittedAt" in row:
+            raise conditional_check_failed()
+        action, assignments = UpdateExpression.split(" ", 1)
+        for assignment in assignments.split(", "):
+            name, value = assignment.split(" = ") if action == "SET" else assignment.split(" ")
+            name = (ExpressionAttributeNames or {}).get(name, name)
+            value = ExpressionAttributeValues[value]
+            row[name] = value if action == "SET" else row.get(name, 0) + value
+        return {"Attributes": dict(row)}
+
+    def delete_item(self, Key):
+        self.rows.pop(self._key(Key), None)
+
+    def query(self, ExpressionAttributeValues, **_):
+        values = ExpressionAttributeValues
+        if ":owner" in values:
+            return {"Items": [dict(r) for r in self.rows.values() if r["ownerAnonymousUserId"] == values[":owner"]]}
+        return {"Items": [
+            dict(row) for row in self.rows.values()
+            if row["challengeToken"] == values[":token"] and row["role"].startswith(values.get(":prefix", ""))
+        ]}
+
+
+class GroupDuelTests(unittest.TestCase):
+    """TASK-391: one Duel link, played by a whole group."""
+
+    def setUp(self):
+        self.challenges = FakeTable("challengeToken")
+        self.participants = FakeTable("challengeToken", "role")
+        self.profiles = FakeTable("publicId")
+        self.tracked = Mock()
+        for name, value in {
+            "challenges_table": self.challenges,
+            "challenge_participants_table": self.participants,
+            "moral_profiles_table": self.profiles,
+            "_track_duel_event": self.tracked,
+            "_notify_duel_creator_completed": Mock(),
+            "_write_profile_og_html": Mock(),
+        }.items():
+            patcher = patch.object(backend_module, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        asyncio.run(create_profile(
+            CreateProfileRequest(answers=answers_payload(0.8), language="en"), self.caller("creator"),
+        ))
+        self.link = asyncio.run(create_challenge(CreateChallengeRequest(), self.caller("creator")))["challengeToken"]
+
+    @staticmethod
+    def caller(anonymous_id):
+        return request_with_headers({"X-Anonymous-User-Id": anonymous_id})
+
+    def open(self, who, token=None):
+        return asyncio.run(open_challenge(token or self.link, self.caller(who), language="en"))
+
+    def join(self, who, token=None, group=True):
+        return asyncio.run(join_challenge(token or self.link, self.caller(who), group=group))
+
+    def compare(self, who, token):
+        return asyncio.run(compare_challenge(token, self.caller(who), language="en"))
+
+    def play(self, who, value):
+        token = self.join(who)["challengeToken"]
+        asyncio.run(submit_challenge(
+            token, SubmitChallengeRequest(answers=answers_payload(value)), self.caller(who),
+        ))
+        return token
+
+    def test_every_guest_gets_their_own_comparison_with_the_creator(self):
+        first, second, third = self.play("g1", 0.2), self.play("g2", 0.8), self.play("g3", 0.5)
+
+        self.assertEqual(first, self.link)
+        self.assertEqual(len({first, second, third}), 3)
+        agreement = {
+            token: self.compare(who, token)["compatibility"]["overallAgreementPct"]
+            for who, token in (("g1", first), ("g2", second), ("g3", third))
+        }
+        self.assertEqual(agreement[second], 100.0)
+        self.assertLess(agreement[first], agreement[third])
+        self.assertEqual(self.challenges.rows[(self.link,)]["groupGuestCount"], 2)
+        for token in (second, third):
+            self.assertEqual(
+                self.challenges.rows[(token,)]["expirationTime"],
+                self.challenges.rows[(self.link,)]["expirationTime"],
+            )
+
+    def test_a_later_guest_leaves_the_first_comparison_untouched(self):
+        self.play("g1", 0.2)
+        before = dict(self.participants.rows[(self.link, "invitee")])
+        self.play("g2", 0.8)
+        self.assertEqual(self.participants.rows[(self.link, "invitee")], before)
+        self.assertEqual(self.challenges.rows[(self.link,)]["status"], "completed")
+
+    def test_creator_sees_the_whole_group_and_guests_only_their_own_position(self):
+        tokens = {who: self.play(who, value) for who, value in (("g1", 0.2), ("g2", 0.8), ("g3", 0.5))}
+
+        creator_view = self.compare("creator", self.link)
+        self.assertEqual([g["challengeToken"] for g in creator_view["group"]["guests"]],
+                         [tokens["g2"], tokens["g3"], tokens["g1"]])
+        self.assertEqual([g["isCurrent"] for g in creator_view["group"]["guests"]], [False, False, True])
+        self.assertEqual(creator_view["shareToken"], self.link)
+        # The creator can send the same link on from any of the comparisons.
+        self.assertEqual(self.compare("creator", tokens["g3"])["shareToken"], self.link)
+
+        guest_view = self.compare("g3", tokens["g3"])
+        self.assertEqual(guest_view["group"], {"guestCount": 3, "rank": 2})
+        self.assertIsNone(guest_view["shareToken"])
+        self.assertFalse(guest_view["canJoin"])
+
+        for view in (creator_view, guest_view):
+            for private in ("g1", "g2", "g3", "creator-anon", "dimensionAverages", "averages"):
+                self.assertNotIn(f'"{private}"', json.dumps(view))
+
+    def test_a_single_guest_has_no_group_to_show(self):
+        self.play("g1", 0.2)
+        self.assertIsNone(self.compare("creator", self.link)["group"])
+
+    def test_spectator_of_a_comparison_can_play_the_same_creator(self):
+        self.play("g1", 0.2)
+        second = self.play("g2", 0.8)
+        self.assertTrue(self.compare("spectator", second)["canJoin"])
+        # A guest's own link leads to the same group, not to a nested one.
+        third = self.join("g3", token=second)["challengeToken"]
+        self.assertEqual(self.challenges.rows[(third,)]["groupToken"], self.link)
+
+    def test_reopening_the_link_returns_the_same_guest_to_their_own_challenge(self):
+        self.play("g1", 0.2)
+        self.assertTrue(self.open("g2")["canJoin"])
+        self.assertIsNone(self.open("g2")["yourChallengeToken"])
+
+        token = self.join("g2")["challengeToken"]
+        again = self.join("g2")
+        self.assertEqual(again["challengeToken"], token)
+        self.assertIsNone(again["guestNumber"])
+        self.assertEqual(self.challenges.rows[(self.link,)]["groupGuestCount"], 1)
+
+        reopened = self.open("g2")
+        self.assertEqual(reopened["yourChallengeToken"], token)
+        self.assertFalse(reopened["canJoin"])
+        self.assertTrue(self.open("g2", token)["canJoin"])
+        self.assertIsNone(self.open("g2", token)["yourChallengeToken"])
+
+    def test_a_join_interrupted_before_the_challenge_was_written_can_be_retried(self):
+        self.play("g1", 0.2)
+        with patch.object(self.challenges, "put_item", side_effect=RuntimeError("timeout")):
+            with self.assertRaises(RuntimeError):
+                self.join("g2")
+        self.assertIsNone(self.open("g2")["yourChallengeToken"])
+        self.assertEqual(self.join("g2")["guestNumber"], 2)
+
+    def test_creator_and_first_guest_see_no_second_seat_on_the_link(self):
+        self.play("g1", 0.2)
+        for who in ("creator", "g1"):
+            opened = self.open(who)
+            self.assertFalse(opened["canJoin"], who)
+            self.assertIsNone(opened["yourChallengeToken"], who)
+        with self.assertRaises(HTTPException) as raised:
+            self.join("creator")
+        self.assertEqual(raised.exception.status_code, 400)
+
+    def test_an_app_that_does_not_ask_for_a_group_is_still_rejected_up_front(self):
+        """Android up to 1.14.0 keeps using the link's token after joining, so
+        a sibling would make it fail only after five answers."""
+        self.join("g1")
+        with self.assertRaises(HTTPException) as raised:
+            self.join("g2", group=False)
+        self.assertEqual(raised.exception.status_code, 409)
+        self.assertEqual(len(self.challenges.rows), 1)
+
+    def test_login_rule_applies_to_group_guests_too(self):
+        self.play("g1", 0.2)
+        asyncio.run(create_profile(
+            CreateProfileRequest(answers=answers_payload(0.4), language="en"), self.caller("g2"),
+        ))
+        with self.assertRaises(HTTPException) as raised:
+            self.join("g2")
+        self.assertEqual(raised.exception.status_code, 401)
+
+    def test_a_link_stops_at_the_guest_cap(self):
+        self.play("g1", 0.2)
+        self.challenges.rows[(self.link,)]["groupGuestCount"] = backend_module.GROUP_DUEL_MAX_GUESTS - 1
+        self.assertFalse(self.open("late")["canJoin"])
+        request = self.caller("late")
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(join_challenge(self.link, request, group=True))
+        self.assertEqual((raised.exception.status_code, raised.exception.detail), (409, "challenge_full"))
+        self.assertTrue(request.state.expected_business_error)
+        self.assertIsNone(self.compare("creator", self.link)["shareToken"])
+
+    def test_an_expired_link_takes_no_more_guests(self):
+        self.play("g1", 0.2)
+        second = self.play("g2", 0.8)
+        self.challenges.rows[(self.link,)]["expirationTime"] = 1
+        with self.assertRaises(HTTPException) as raised:
+            self.join("g3", token=second)
+        self.assertEqual(raised.exception.status_code, 410)
+        self.assertFalse(self.compare("spectator", second)["canJoin"])
+
+    def test_joins_are_counted_by_position_without_any_token(self):
+        self.play("g1", 0.2)
+        self.play("g2", 0.8)
+        self.join("g3")
+        joins = [call.args[2] for call in self.tracked.call_args_list if call.args[1] == "challenge_joined"]
+        self.assertEqual(joins, [{"guest_number": 1}, {"guest_number": 2}, {"guest_number": 3}])
+
+    def test_deleting_a_guest_removes_their_result_from_the_group(self):
+        self.play("g1", 0.2)
+        second = self.play("g2", 0.8)
+        own_rows = [row for row in self.participants.rows.values() if row.get("anonymousUserId") == "g2"]
+        with patch.object(backend_module, "_remove_rematch_references"):
+            backend_module._delete_duel_data(own_rows)
+        self.assertNotIn((second,), self.challenges.rows)
+        self.assertFalse([key for key in self.participants.rows if second in key[0] or second in key[1]])
+        self.assertIsNone(self.compare("creator", self.link)["group"])
+        self.assertEqual(self.compare("g1", self.link)["invitee"]["archetype"]["name"],
+                         self.compare("creator", self.link)["invitee"]["archetype"]["name"])
+
+
 if __name__ == "__main__":
     unittest.main()

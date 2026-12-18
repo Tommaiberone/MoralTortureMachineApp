@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from growth_intelligence import (
     add_error,
+    audit_url,
     build_recommendations,
     collect_artifact_history,
     collect_play_vitals,
@@ -22,6 +23,12 @@ from growth_intelligence import (
 
 
 class GrowthIntelligenceTests(unittest.TestCase):
+    def test_page_speed_loads_are_marked_so_the_site_does_not_count_them_as_players(self):
+        self.assertEqual(audit_url("https://example.test/game"), "https://example.test/game?mtm_audit=1")
+        self.assertEqual(audit_url("https://example.test/?a=b"), "https://example.test/?a=b&mtm_audit=1")
+        client = Path("frontend/src/utils/analytics.js").read_text(encoding="utf-8")
+        self.assertIn("const AUDIT_VISIT_PARAM = 'mtm_audit';", client)
+
     def test_creates_read_only_seo_and_aso_opportunities(self):
         data = {
             "configuration": {"missing": []},

@@ -283,11 +283,28 @@ dev table, or `/dev` SSM hierarchy.
   state transition is still validated (`ensure_challenge_is_actionable`) and
   idempotent at the DynamoDB level via `ConditionExpression`, not just an
   application-level check: a repeated join by the same invitee is a no-op, a
-  second distinct invitee gets 409, and a second submit is rejected because
-  `submittedAt` already exists. The opponent's dimension averages and
+  second distinct invitee gets 409 unless the caller asks for the group flow
+  (next bullet), and a second submit is rejected because `submittedAt`
+  already exists. The opponent's dimension averages and
   archetype are never returned before the challenge reaches `completed`; the
   pre-unlock `open_challenge` response is a teaser (archetype name/visual/
   share phrase only).
+- **One Duel link, many guests** (`TASK-391`, `ADR-170`, 2026-12-18): with
+  `POST /challenges/{token}/join?group=true` every guest after the first gets
+  a *sibling* challenge (same creator, dilemmas, language and expiry), so each
+  pair still owns one token and every other endpoint is unchanged. The
+  response's `challengeToken` is the one to play; callers must not assume it
+  equals the link's. The sibling token is an HMAC of the guest's anonymous ID
+  keyed by the link token (idempotent, not enumerable); siblings and their
+  participant rows carry `groupToken`. Cap: 50 guests per link
+  (`GROUP_DUEL_MAX_GUESTS`); `groupGuestCount` on the link's challenge counts
+  the siblings. Each finished guest adds one `guest#<token>` row (dimension
+  averages, no identity, same TTL) under the link's token in
+  `challenge_participants`; `GET .../compare` builds `group` from those rows
+  (list for the creator, rank and total for a guest, nothing for a spectator)
+  and returns `shareToken` to the creator only. `open_challenge` adds `canJoin`
+  and `yourChallengeToken`. Account deletion removes the result row with the
+  challenge. Calls without `group=true` (Android up to 1.14.0) still get 409.
 - `backend/src/compatibility_engine.py` computes Duel compatibility from two
   participants' dimension averages by per-dimension distance, with no AI and
   no dependency on which dilemmas were used. `compute_compatibility(A, B)`
@@ -1160,7 +1177,10 @@ dev table, or `/dev` SSM hierarchy.
   private aggregate report artifacts for 90 days and reads prior artifacts only
   through the GitHub Actions read permission; unavailable history is non-fatal.
 - PageSpeed is measured for home plus every configured bilingual discovery
-  landing, with mobile/desktop results named by route. Play Vitals retries only
+  landing, with mobile/desktop results named by route. The audited URLs carry
+  `mtm_audit=1`, which makes `trackEvent` send nothing, so the report no longer
+  counts itself as visitors (`TASK-392`). Any new automated page check of ours
+  must use the same parameter. Play Vitals retries only
   transient rate/server failures with bounded backoff; it never performs a
   Play mutation or turns a source outage into a product failure.
 

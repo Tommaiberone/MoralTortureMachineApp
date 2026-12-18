@@ -199,6 +199,34 @@
   color: var(--text-normal);
 }
 
+/* TASK-391: everyone who played the same link, closest to the creator
+   first. Rows reuse .compare-dimension-row. */
+.compare-group {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compare-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-group-list a {
+  color: var(--text-normal);
+  text-align: left;
+}
+
+.compare-group-list .is-current,
+.compare-group-list .is-current a {
+  font-weight: 700;
+  color: var(--text-highlight);
+}
+
 .compare-next .compare-login-cta {
   margin-bottom: 0;
 }

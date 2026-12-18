@@ -617,6 +617,14 @@ def collect_ga4(session, property_id: str, start_date: str, end_date: str) -> li
     return list(pages.values())
 
 
+def audit_url(url: str) -> str:
+    """Mark a page load made by this report (TASK-392). PageSpeed runs the
+    page's JavaScript, so each load used to be recorded as a new player; the
+    web client sends no analytics when it sees this parameter
+    (AUDIT_VISIT_PARAM in frontend/src/utils/analytics.js)."""
+    return f"{url}{'&' if '?' in url else '?'}mtm_audit=1"
+
+
 def collect_pagespeed(urls: dict[str, str], api_key: str | None) -> dict[str, Any]:
     import requests
 
@@ -625,7 +633,7 @@ def collect_pagespeed(urls: dict[str, str], api_key: str | None) -> dict[str, An
         page_result = {}
         try:
             for strategy in ("mobile", "desktop"):
-                params = {"url": url, "strategy": strategy, "category": "performance"}
+                params = {"url": audit_url(url), "strategy": strategy, "category": "performance"}
                 if api_key:
                     params["key"] = api_key
                 response = requests.get("https://www.googleapis.com/pagespeedonline/v5/runPagespeed", params=params, timeout=60)

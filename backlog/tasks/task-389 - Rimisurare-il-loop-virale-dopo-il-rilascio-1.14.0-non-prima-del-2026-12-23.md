@@ -4,6 +4,7 @@ title: Rimisurare il loop virale dopo il rilascio 1.14.0 (non prima del 2026-12-
 status: To Do
 assignee: []
 created_date: '2026-12-09 21:44'
+updated_date: '2026-12-18 15:34'
 labels:
   - analytics
   - growth
@@ -25,3 +26,9 @@ Da ADR-168. Due settimane dopo il deploy web di 1.14.0 (2026-12-09), e separando
 - [ ] #2 ADR con l'esito e decisione su cosa tenere, cambiare o togliere
 - [ ] #3 Prossima leva scelta e trasformata in task
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Lettura intermedia 2026-12-18 in ADR-169 (8,7 giorni, campioni piccoli). Resta aperto: rileggere dal 2026-12-23, togliendo le visite del report PageSpeed (TASK-392).
+<!-- SECTION:NOTES:END -->

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import SEO from '../components/SEO';
@@ -66,6 +66,8 @@ const ChallengeCompareScreen = () => {
             // TASK-385: splits participants from people who were sent the
             // comparison, so the spectator CTA has a denominator.
             is_participant: Boolean(data.isParticipant),
+            // TASK-391: how many people finished the link this came from.
+            guest_count: data.group?.guestCount ?? 1,
           });
         }
         // TASK-14: the login prompt only fires once we know the pair insight
@@ -129,6 +131,19 @@ const ChallengeCompareScreen = () => {
 
   const { creator, invitee, compatibility } = comparison;
   const rematchUrl = rematchToken ? shareUrlFor(`/challenge/${rematchToken}`) : '';
+  // TASK-391: the creator's link works for everyone, so sending it on needs
+  // neither a new challenge nor an account. Set only for the creator.
+  const groupUrl = comparison.shareToken ? shareUrlFor(`/challenge/${comparison.shareToken}`) : '';
+  const group = comparison.isParticipant ? comparison.group : null;
+
+  const handleSpectatorCta = () => {
+    trackEvent('compare_spectator_cta_clicked', { destination: comparison.canJoin ? 'duel' : 'evaluation' });
+    if (comparison.canJoin) {
+      navigate(`/challenge/${token}`);
+      return;
+    }
+    navigateToMode(navigate, 'evaluation', '/evaluation-dilemmas');
+  };
 
   return (
     <main className="compare-screen">
@@ -148,14 +163,54 @@ const ChallengeCompareScreen = () => {
         </div>
       </div>
 
+      {group && (
+        <section className="compare-group">
+          <h2 className="compare-next-title">{t('challengeCompare.group_title')}</h2>
+          {group.guests ? (
+            <>
+              <p className="compare-next-text">{t('challengeCompare.group_creator_text', { total: group.guestCount })}</p>
+              <ol className="compare-dimension-list compare-group-list">
+                {group.guests.map((guest) => (
+                  <li
+                    className={`compare-dimension-row${guest.isCurrent ? ' is-current' : ''}`}
+                    key={guest.challengeToken}
+                    aria-current={guest.isCurrent ? 'true' : undefined}
+                  >
+                    <Link to={`/challenge/${guest.challengeToken}/compare`}>
+                      {guest.archetype.visual?.emoji} {guest.archetype.name}
+                    </Link>
+                    <span className="compare-dimension-agreement">{guest.overallAgreementPct}%</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p className="compare-next-text">
+              {group.rank
+                ? t('challengeCompare.group_rank', { rank: group.rank, total: group.guestCount })
+                : t('challengeCompare.group_total', { total: group.guestCount })}
+            </p>
+          )}
+        </section>
+      )}
+
       {/* TASK-385: the moment the result lands is when sending it on is most
           tempting, so the next step sits right under the verdict instead of
           below every other block (4 of 80 viewers ever reached it there). */}
       {comparison.isParticipant ? (
         <section className="compare-next">
           <h2 className="compare-next-title">{t('challengeCompare.next_title')}</h2>
-          <p className="compare-next-text">{t('challengeCompare.next_intro')}</p>
-          {rematchLoginRequired ? (
+          <p className="compare-next-text">
+            {t(groupUrl ? 'challengeCompare.next_intro_same_link' : 'challengeCompare.next_intro')}
+          </p>
+          {groupUrl ? (
+            <ChallengeLinkShare
+              url={groupUrl}
+              shareText={t('challengeCompare.next_share_text')}
+              campaign="duel_challenge"
+              objectType="challenge"
+            />
+          ) : rematchLoginRequired ? (
             <div className="compare-login-cta">
               <p className="compare-login-cta-text">{t(`challengeCompare.rematch_login_required_text_${authPromptVariant}`)}</p>
               <button
@@ -186,16 +241,15 @@ const ChallengeCompareScreen = () => {
       ) : (
         <section className="compare-next">
           <h2 className="compare-next-title">{t('challengeCompare.spectator_title')}</h2>
-          <p className="compare-next-text">{t('challengeCompare.spectator_text')}</p>
+          <p className="compare-next-text">
+            {t(comparison.canJoin ? 'challengeCompare.spectator_join_text' : 'challengeCompare.spectator_text')}
+          </p>
           <button
             type="button"
             className="btn-primary"
-            onClick={() => {
-              trackEvent('compare_spectator_cta_clicked', { destination: 'evaluation' });
-              navigateToMode(navigate, 'evaluation', '/evaluation-dilemmas');
-            }}
+            onClick={handleSpectatorCta}
           >
-            {t('challengeCompare.spectator_button')}
+            {t(comparison.canJoin ? 'challengeCompare.spectator_join_button' : 'challengeCompare.spectator_button')}
           </button>
         </section>
       )}

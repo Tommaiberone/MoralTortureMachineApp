@@ -185,6 +185,7 @@ const AnalyticsAdminScreen = () => {
   const interactionBreakdowns = data.interactionBreakdowns || {};
   const modeSelectedBreakdown = Array.isArray(interactionBreakdowns.modeSelected) ? interactionBreakdowns.modeSelected : [];
   const shareClickedBreakdown = Array.isArray(interactionBreakdowns.shareClicked) ? interactionBreakdowns.shareClicked : [];
+  const duelGuestNumber = Array.isArray(interactionBreakdowns.duelGuestNumber) ? interactionBreakdowns.duelGuestNumber : [];
   const authPromptCtr = Array.isArray(interactionBreakdowns.authPromptCtr) ? interactionBreakdowns.authPromptCtr : [];
 
   const retentionCohorts = data.retentionCohorts || {};
@@ -793,6 +794,15 @@ const AnalyticsAdminScreen = () => {
           {duelFunnel.length
             ? renderIdentityFunnel(duelFunnel, duelFunnelMaximum, 'analyticsAdmin.duelStage_')
             : <p className="analytics-chart-empty">{t('analyticsAdmin.noData')}</p>}
+          <h3>{t('analyticsAdmin.duelGuestNumberTitle')}</h3>
+          <div className="analytics-ranked-list analytics-ranked-list--compact">
+            {duelGuestNumber.length ? duelGuestNumber.map((row) => (
+              <div key={row.guestNumber}>
+                <span>{t('analyticsAdmin.duelGuestNumberRow', { count: row.guestNumber })}</span>
+                <strong>{formatNumber(row.count)}</strong>
+              </div>
+            )) : <p>{t('analyticsAdmin.noData')}</p>}
+          </div>
         </article>
 
         <article className="analytics-card">

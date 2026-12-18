@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 
@@ -91,6 +91,11 @@ const ChallengeLandingScreen = () => {
   // ChallengeCompareScreen, applied here to the challenge_join surface.
   const authPromptVariant = getExperimentVariant('auth_prompt_copy', AUTH_PROMPT_COPY_VARIANTS, getAnonymousUserId());
   const [step, setStep] = useState(STEP.LOADING);
+  // TASK-391: one link, many guests. Only the first plays the challenge the
+  // link names; the others get their own, and answers, progress and the
+  // comparison belong to this token. The URL stays on the link, which keeps
+  // its campaign attribution.
+  const [playToken, setPlayToken] = useState(token);
   const [error, setError] = useState('');
   const [challenge, setChallenge] = useState(null);
   const [dilemmas, setDilemmas] = useState([]);
@@ -109,6 +114,7 @@ const ChallengeLandingScreen = () => {
     const openChallenge = async () => {
       setStep(STEP.LOADING);
       setError('');
+      setPlayToken(token);
       try {
         const response = await fetch(`${API_URL}/challenges/${token}?language=${i18n.language}`, {
           headers: getApiHeaders(),
@@ -121,10 +127,21 @@ const ChallengeLandingScreen = () => {
 
         if (!openTracked.current) {
           openTracked.current = true;
-          trackEvent('challenge_landing_viewed', { status: data.status, challenge_token: token });
+          trackEvent('challenge_landing_viewed', {
+            status: data.status,
+            challenge_token: token,
+            can_join: Boolean(data.canJoin),
+            is_own_challenge: Boolean(data.isOwnChallenge),
+          });
         }
 
-        if (data.status === 'completed') {
+        // A guest coming back to the link carries on with their own challenge.
+        if (data.yourChallengeToken) {
+          navigate(`/challenge/${data.yourChallengeToken}${window.location.search}`, { replace: true });
+          return;
+        }
+
+        if (data.status === 'completed' && !data.canJoin) {
           clearStoredProgress(token);
           navigate(`/challenge/${token}/compare`, { replace: true });
           return;
@@ -157,8 +174,8 @@ const ChallengeLandingScreen = () => {
   // instead of restarting from dilemma 1 (see the openChallenge effect above).
   useEffect(() => {
     if (step !== STEP.ANSWERING || dilemmas.length === 0) return;
-    saveStoredProgress(token, { dilemmas, currentIndex, collectedAnswers });
-  }, [step, token, dilemmas, currentIndex, collectedAnswers]);
+    saveStoredProgress(playToken, { dilemmas, currentIndex, collectedAnswers });
+  }, [step, playToken, dilemmas, currentIndex, collectedAnswers]);
 
   const handleAccept = async () => {
     setStep(STEP.LOADING);
@@ -166,15 +183,19 @@ const ChallengeLandingScreen = () => {
       const headers = auth.session?.idToken
         ? getAuthenticatedApiHeaders(auth.session.idToken)
         : getApiHeaders();
-      const joinResponse = await fetch(`${API_URL}/challenges/${token}/join`, {
+      const joinResponse = await fetch(`${API_URL}/challenges/${token}/join?group=true`, {
         method: 'POST',
         headers,
       });
       if (joinResponse.status === 401) throw new Error('login_required');
       if (joinResponse.status === 400) throw new Error('own_challenge');
+      if (joinResponse.status === 409) throw new Error('full');
       if (!joinResponse.ok) throw new Error(`join failed: ${joinResponse.status}`);
       const joinData = await joinResponse.json();
-      trackEvent('challenge_joined_client', { challenge_token: token });
+      trackEvent('challenge_joined_client', {
+        challenge_token: token,
+        ...(joinData.guestNumber ? { guest_number: joinData.guestNumber } : {}),
+      });
 
       const idsParam = joinData.dilemmaBaseIds.join(',');
       const dilemmasResponse = await fetch(
@@ -184,6 +205,7 @@ const ChallengeLandingScreen = () => {
       if (!dilemmasResponse.ok) throw new Error(`dilemmas fetch failed: ${dilemmasResponse.status}`);
       const dilemmasData = await dilemmasResponse.json();
 
+      setPlayToken(joinData.challengeToken);
       setDilemmas(dilemmasData.dilemmas);
       setCurrentIndex(0);
       setCollectedAnswers([]);
@@ -195,7 +217,7 @@ const ChallengeLandingScreen = () => {
         return;
       }
       console.error('Error accepting challenge:', acceptError);
-      setError(acceptError.message === 'own_challenge' ? 'own_challenge' : 'unknown');
+      setError(['own_challenge', 'full'].includes(acceptError.message) ? acceptError.message : 'unknown');
       setStep(STEP.ERROR);
     }
   };
@@ -260,15 +282,15 @@ const ChallengeLandingScreen = () => {
 
     setStep(STEP.SUBMITTING);
     try {
-      const response = await fetch(`${API_URL}/challenges/${token}/submit`, {
+      const response = await fetch(`${API_URL}/challenges/${playToken}/submit`, {
         method: 'POST',
         headers: getApiHeaders(),
         body: JSON.stringify({ answers: collectedAnswers }),
       });
       if (!response.ok) throw new Error(`submit failed: ${response.status}`);
-      clearStoredProgress(token);
+      clearStoredProgress(playToken);
       trackEvent('challenge_completed_client', { challenge_token: token });
-      navigate(`/challenge/${token}/compare`);
+      navigate(`/challenge/${playToken}/compare`);
     } catch (submitError) {
       console.error('Error submitting challenge answers:', submitError);
       setError('unknown');
@@ -347,9 +369,16 @@ const ChallengeLandingScreen = () => {
             <PushOptIn topic="duel" surface="challenge_created" />
           </div>
         ) : (
-          <button type="button" className="btn-primary challenge-accept-button" onClick={handleAccept}>
-            {t('challenge.accept_button')}
-          </button>
+          <>
+            <button type="button" className="btn-primary challenge-accept-button" onClick={handleAccept}>
+              {t('challenge.accept_button')}
+            </button>
+            {challenge.status === 'completed' && (
+              <Link className="challenge-comparison-link" to={`/challenge/${token}/compare`}>
+                {t('challenge.see_comparison')}
+              </Link>
+            )}
+          </>
         )}
       </main>
     );

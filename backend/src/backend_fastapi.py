@@ -989,6 +989,196 @@ def get_participant(token: str, role: str) -> dict[str, Any] | None:
     return response.get("Item")
 
 
+# TASK-391/ADR-170: one Duel link can be played by a whole group chat. The
+# first guest plays the challenge itself; each further guest gets a sibling
+# challenge against the same creator, with the same dilemmas and the same
+# expiry. The cap bounds what a single link can write to DynamoDB.
+GROUP_DUEL_MAX_GUESTS = 50
+GROUP_DUEL_RESULT_ROLE_PREFIX = "guest#"
+
+
+def _group_duel_token(root_token: str, anonymous_user_id: str) -> str:
+    """Token of one guest's sibling challenge. Derived, so reopening the link
+    always finds the same sibling without storing a lookup row. Nobody can
+    guess it: it takes the link's own 128-bit token and the guest's private
+    anonymous id, and neither can be read back from the result."""
+    digest = hmac.new(
+        root_token.encode("utf-8"), anonymous_user_id.encode("utf-8"), hashlib.sha256,
+    ).digest()
+    return b64urlencode(digest[:16])
+
+
+def _group_duel_root(challenge: dict[str, Any]) -> dict[str, Any] | None:
+    """The challenge whose link started the group (itself, unless it is a
+    sibling). None once the original has been deleted."""
+    root_token = challenge.get("groupToken")
+    if not root_token:
+        return challenge
+    return challenges_table.get_item(Key={"challengeToken": root_token}).get("Item")
+
+
+def _group_duel_is_joinable(root: dict[str, Any] | None) -> bool:
+    if not root or root["status"] == "revoked":
+        return False
+    expiration = root.get("expirationTime")
+    if expiration and int(time.time()) > int(expiration):
+        return False
+    # The first guest is not in the counter, only the siblings are.
+    return int(root.get("groupGuestCount", 0)) + 1 < GROUP_DUEL_MAX_GUESTS
+
+
+def _find_own_group_duel(root: dict[str, Any], anonymous_user_id: str) -> dict[str, Any] | None:
+    """The challenge this guest already plays (or played) in the group."""
+    first_guest = get_participant(root["challengeToken"], "invitee")
+    if first_guest and first_guest.get("anonymousUserId") == anonymous_user_id:
+        return root
+    return challenges_table.get_item(
+        Key={"challengeToken": _group_duel_token(root["challengeToken"], anonymous_user_id)},
+    ).get("Item")
+
+
+def _put_if_absent(dynamodb_table, item: dict[str, Any]) -> bool:
+    """False when the row was already there, so a retried join is harmless."""
+    try:
+        dynamodb_table.put_item(Item=item, ConditionExpression="attribute_not_exists(challengeToken)")
+        return True
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+            return False
+        raise
+
+
+def _join_group_duel(
+    request: Request, challenge: dict[str, Any], creator_participant: dict[str, Any], anonymous_user_id: str,
+) -> dict[str, Any]:
+    """Give this guest their own sibling of a link somebody else already took."""
+    root = _group_duel_root(challenge)
+    if not root:
+        raise HTTPException(status_code=404, detail="Challenge not found")
+    ensure_challenge_is_actionable(root)
+
+    own = _find_own_group_duel(root, anonymous_user_id)
+    if own:
+        if own["status"] == "completed":
+            request.state.expected_business_error = True
+            raise HTTPException(status_code=409, detail="You already completed this challenge")
+        return own
+
+    if not _group_duel_is_joinable(root):
+        request.state.expected_business_error = True
+        raise HTTPException(status_code=409, detail="challenge_full")
+
+    root_token = root["challengeToken"]
+    now = int(time.time() * 1000)
+    expires_at = root.get("expirationTime")
+    sibling = {
+        "challengeToken": _group_duel_token(root_token, anonymous_user_id),
+        "creatorProfileId": creator_participant["profilePublicId"],
+        "dilemmaBaseIds": root["dilemmaBaseIds"],
+        "language": root["language"],
+        "status": "joined",
+        "createdAt": now,
+        "expirationTime": expires_at,
+        "groupToken": root_token,
+    }
+    _put_if_absent(challenge_participants_table, {
+        "challengeToken": sibling["challengeToken"],
+        "role": "creator",
+        "anonymousUserId": creator_participant["anonymousUserId"],
+        "profilePublicId": creator_participant["profilePublicId"],
+        "submittedAt": now,
+        "expirationTime": expires_at,
+        "groupToken": root_token,
+    })
+    _put_if_absent(challenge_participants_table, {
+        "challengeToken": sibling["challengeToken"],
+        "role": "invitee",
+        "anonymousUserId": anonymous_user_id,
+        "joinedAt": now,
+        "expirationTime": expires_at,
+        "groupToken": root_token,
+    })
+    # Written last: once the challenge exists, both participant rows do too.
+    if not _put_if_absent(challenges_table, sibling):
+        return sibling
+    counter = challenges_table.update_item(
+        Key={"challengeToken": root_token},
+        UpdateExpression="ADD groupGuestCount :one",
+        ConditionExpression="attribute_exists(challengeToken)",
+        ExpressionAttributeValues={":one": 1},
+        ReturnValues="UPDATED_NEW",
+    )
+    return {**sibling, "guestNumber": int(counter["Attributes"]["groupGuestCount"]) + 1}
+
+
+def _record_group_duel_result(challenge: dict[str, Any], averages: dict[str, float]) -> None:
+    """Keep one row per finished guest under the link's own token, so the
+    comparison page reads the whole group with a single Query. Holds the
+    guest's dimension averages and no identity; best-effort, because the
+    guest's submit has already succeeded."""
+    try:
+        token = challenge["challengeToken"]
+        challenge_participants_table.put_item(Item={
+            "challengeToken": challenge.get("groupToken") or token,
+            "role": f"{GROUP_DUEL_RESULT_ROLE_PREFIX}{token}",
+            "dimensionAverages": json.dumps(averages, separators=(",", ":")),
+            "completedAt": int(time.time() * 1000),
+            "expirationTime": challenge.get("expirationTime"),
+        })
+    except Exception:
+        logger.exception("Could not record the group Duel result")
+
+
+def _group_duel_summary(
+    challenge: dict[str, Any], creator_averages: dict[str, float], is_creator: bool, language: str,
+) -> dict[str, Any] | None:
+    """How many guests finished this link and where the current one ranks by
+    agreement with the creator. Only the creator gets the list of guests: a
+    guest sees a position and a total, never somebody else's result."""
+    try:
+        token = challenge["challengeToken"]
+        rows = challenge_participants_table.query(
+            KeyConditionExpression="challengeToken = :token AND begins_with(#role, :prefix)",
+            ExpressionAttributeNames={"#role": "role"},
+            ExpressionAttributeValues={
+                ":token": challenge.get("groupToken") or token,
+                ":prefix": GROUP_DUEL_RESULT_ROLE_PREFIX,
+            },
+        )["Items"]
+        guests = []
+        for row in rows:
+            averages = json.loads(row["dimensionAverages"])
+            guests.append({
+                "challengeToken": row["role"][len(GROUP_DUEL_RESULT_ROLE_PREFIX):],
+                "averages": averages,
+                "overallAgreementPct": compute_compatibility(creator_averages, averages)["overallAgreementPct"],
+            })
+        if len(guests) < 2:
+            return None
+        guests.sort(key=lambda guest: guest["overallAgreementPct"], reverse=True)
+        current = next((guest for guest in guests if guest["challengeToken"] == token), None)
+        summary: dict[str, Any] = {"guestCount": len(guests), "rank": None}
+        if current:
+            # Ties share the better position.
+            summary["rank"] = 1 + sum(
+                guest["overallAgreementPct"] > current["overallAgreementPct"] for guest in guests
+            )
+        if is_creator:
+            summary["guests"] = []
+            for guest in guests:
+                archetype = assign_archetype(guest["averages"], language=language)
+                summary["guests"].append({
+                    "challengeToken": guest["challengeToken"],
+                    "archetype": {"name": archetype["name"], "visual": archetype["visual"]},
+                    "overallAgreementPct": guest["overallAgreementPct"],
+                    "isCurrent": guest["challengeToken"] == token,
+                })
+        return summary
+    except Exception:
+        logger.exception("Could not build the group Duel summary")
+        return None
+
+
 def _network_fingerprint(ip_address: str | None) -> str | None:
     """Create a stable, non-reversible network pseudonym without storing the IP."""
     if not ip_address:
@@ -2290,6 +2480,10 @@ def _delete_duel_data(participations: list[dict[str, Any]]) -> int:
             [
                 {"challengeToken": item["challengeToken"], "role": item["role"]}
                 for item in all_participants
+            ] + [
+                # TASK-391: the guest's result kept under the group's link.
+                {"challengeToken": item["groupToken"], "role": f"{GROUP_DUEL_RESULT_ROLE_PREFIX}{token}"}
+                for item in all_participants if item.get("groupToken")
             ],
         )
         challenges_table.delete_item(Key={"challengeToken": token})
@@ -2989,6 +3183,18 @@ async def open_challenge(token: str, request: Request, language: str = "en"):
 
     invitee_participant = get_participant(token, "invitee")
     is_own_challenge = creator_participant["anonymousUserId"] == anonymous_user_id
+    is_invitee = bool(invitee_participant) and invitee_participant["anonymousUserId"] == anonymous_user_id
+
+    # TASK-391: a link somebody else already took is still playable. `status`
+    # keeps describing the challenge behind the link, because the Android app
+    # up to 1.14.0 redirects on it; the two new fields are additive.
+    can_join = not is_own_challenge and challenge["status"] != "completed"
+    your_challenge_token = None
+    if invitee_participant and not is_own_challenge and not is_invitee:
+        root = _group_duel_root(challenge)
+        own = _find_own_group_duel(root, anonymous_user_id) if root else None
+        your_challenge_token = own["challengeToken"] if own else None
+        can_join = not own and _group_duel_is_joinable(root)
 
     _track_duel_event(request, "challenge_opened", {"status": challenge["status"]})
     return {
@@ -3003,12 +3209,18 @@ async def open_challenge(token: str, request: Request, language: str = "en"):
         },
         "alreadyJoined": bool(invitee_participant),
         "isOwnChallenge": is_own_challenge,
+        "canJoin": can_join,
+        "yourChallengeToken": your_challenge_token,
     }
 
 @app.post("/challenges/{token}/join")
-async def join_challenge(token: str, request: Request):
+async def join_challenge(token: str, request: Request, group: bool = False):
     """Invitee joins a challenge (TASK-35/36): idempotent for the same
-    identity, rejected for a second distinct invitee."""
+    identity. A second distinct guest gets their own sibling challenge
+    (TASK-391) when the client sends `group=true`, meaning it will carry on
+    with the `challengeToken` returned here; without it (the Android app up
+    to 1.14.0, which keeps using the link's token) they are still rejected
+    up front instead of failing after answering everything."""
     anonymous_user_id = require_anonymous_user_id(request)
     challenge = get_challenge_or_404(token)
     ensure_challenge_is_actionable(challenge)
@@ -3020,6 +3232,9 @@ async def join_challenge(token: str, request: Request):
     require_authenticated_for_repeat_duel(request, anonymous_user_id)
 
     now = int(time.time() * 1000)
+    # None when the first guest is only resuming, so each position on the
+    # link is counted once.
+    guest_number = 1 if challenge["status"] == "open" else None
     try:
         challenge_participants_table.put_item(
             Item={
@@ -3029,13 +3244,23 @@ async def join_challenge(token: str, request: Request):
                 "joinedAt": now,
                 "expirationTime": challenge.get("expirationTime"),
             },
-            ConditionExpression="attribute_not_exists(challengeToken) OR anonymousUserId = :who",
+            # Never over a submitted row: that would drop the profile the
+            # finished comparison is read from.
+            ConditionExpression=(
+                "attribute_not_exists(challengeToken) "
+                "OR (anonymousUserId = :who AND attribute_not_exists(submittedAt))"
+            ),
             ExpressionAttributeValues={":who": anonymous_user_id},
         )
     except ClientError as error:
-        if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+        if error.response.get("Error", {}).get("Code") != "ConditionalCheckFailedException":
+            raise
+        if not group:
             raise HTTPException(status_code=409, detail="This challenge already has a different invitee")
-        raise
+        challenge = _join_group_duel(request, challenge, creator_participant, anonymous_user_id)
+        token = challenge["challengeToken"]
+        # Absent when the guest is only resuming a sibling they already had.
+        guest_number = challenge.get("guestNumber")
 
     if challenge["status"] == "open":
         try:
@@ -3050,11 +3275,12 @@ async def join_challenge(token: str, request: Request):
             if error.response.get("Error", {}).get("Code") != "ConditionalCheckFailedException":
                 raise  # Someone else already advanced the status; joining is still valid.
 
-    _track_duel_event(request, "challenge_joined")
+    _track_duel_event(request, "challenge_joined", {"guest_number": guest_number} if guest_number else None)
     return {
         "challengeToken": token,
         "dilemmaBaseIds": challenge["dilemmaBaseIds"],
         "language": challenge["language"],
+        "guestNumber": guest_number,
     }
 
 DUEL_COMPLETED_PUSH_COPY = {
@@ -3124,6 +3350,7 @@ async def submit_challenge(token: str, submit_request: SubmitChallengeRequest, r
         ExpressionAttributeNames={"#status": "status"},
         ExpressionAttributeValues={":completed": "completed"},
     )
+    _record_group_duel_result(challenge, profile_result["averages"])
     _track_duel_event(request, "challenge_completed", {"archetype_id": profile_result["archetypeId"]})
     _notify_duel_creator_completed(request, token, challenge["language"], anonymous_user_id)
     return {"challengeToken": token, "status": "completed", "profilePublicId": profile_result["publicId"]}
@@ -3214,6 +3441,10 @@ async def compare_challenge(token: str, request: Request, language: str = "en"):
         creator_participant.get("anonymousUserId"),
         invitee_participant.get("anonymousUserId"),
     }
+    is_creator = is_participant and caller_anonymous_user_id == creator_participant.get("anonymousUserId")
+    # TASK-391: the creator can keep sending the same link, and whoever was
+    # only shown this comparison can play the same creator.
+    group_is_joinable = (is_creator or not is_participant) and _group_duel_is_joinable(_group_duel_root(challenge))
 
     _track_duel_event(request, "challenge_compared", {"overall_agreement_pct": compatibility["overallAgreementPct"]})
     response = {
@@ -3223,6 +3454,9 @@ async def compare_challenge(token: str, request: Request, language: str = "en"):
         "compatibility": compatibility,
         "pairInsightUnlocked": False,
         "isParticipant": is_participant,
+        "group": _group_duel_summary(challenge, creator_averages, is_creator, language),
+        "canJoin": group_is_joinable and not is_participant,
+        "shareToken": (challenge.get("groupToken") or token) if group_is_joinable and is_creator else None,
     }
 
     # TASK-135/TASK-14: the pair insight is the login incentive - unlocked
@@ -5213,6 +5447,15 @@ def _analytics_aggregate_shard_keys(day_key: str) -> list[str]:
     return [f"{day_key}#{shard:02d}" for shard in range(ANALYTICS_AGGREGATE_SHARD_COUNT)]
 
 
+def _duel_guest_number(properties: dict[str, Any]) -> int | None:
+    """A guest's position on a Duel link (TASK-391). The value is sent by the
+    client, so anything that is not a possible position is ignored."""
+    value = properties.get("guest_number")
+    if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= GROUP_DUEL_MAX_GUESTS:
+        return value
+    return None
+
+
 def _scalar_aggregate_increments(event: dict[str, Any]) -> dict[str, int]:
     """Attribute-name -> +1 deltas for one already-normalized event (i.e. the
     output of normalize_analytics_event) - operating on that shared shape,
@@ -5268,6 +5511,9 @@ def _scalar_aggregate_increments(event: dict[str, Any]) -> dict[str, int]:
         # other category-A dimensions, rather than needing its own identity
         # Set the way the matching "completions" side does below.
         add("challengeShareReadyVariant", properties.get("variant") or "unknown")
+    elif event_name == "challenge_joined_client" and _duel_guest_number(properties):
+        # TASK-391: "how many links reached a 2nd, 3rd... guest".
+        add("duelGuestNumber", _duel_guest_number(properties))
 
     return dict(increments)
 
@@ -5590,6 +5836,7 @@ def parse_scalar_aggregate_items(
     auth_prompt_shown_counts: Counter = Counter()
     auth_prompt_clicked_counts: Counter = Counter()
     challenge_share_ready_variant_counts: Counter = Counter()
+    duel_guest_number_counts: Counter = Counter()
     has_anonymous_id_count = 0
     daily_additive: dict[str, dict[str, int]] = {}
 
@@ -5641,6 +5888,8 @@ def parse_scalar_aggregate_items(
                 auth_prompt_clicked_counts[value_parts[0]] += value
             elif namespace == "challengeShareReadyVariant" and len(value_parts) == 1:
                 challenge_share_ready_variant_counts[value_parts[0]] += value
+            elif namespace == "duelGuestNumber" and len(value_parts) == 1 and value_parts[0].isdigit():
+                duel_guest_number_counts[int(value_parts[0])] += value
             elif namespace == "hasAnonymousId" and not value_parts:
                 has_anonymous_id_count += value
 
@@ -5681,6 +5930,7 @@ def parse_scalar_aggregate_items(
                 for (channel, object_type), count in share_clicked_counts.most_common()
             ],
             "authPromptCtr": auth_prompt_ctr,
+            "duelGuestNumber": _duel_guest_number_rows(duel_guest_number_counts),
         },
         "dailyAdditive": daily_additive,
         # Not a dashboard field itself - build_analytics_overview's
@@ -6192,6 +6442,12 @@ INTERACTION_BREAKDOWN_SINGLE_PROPERTY_EVENTS = (
 )
 
 
+def _duel_guest_number_rows(counts: Counter) -> list[dict[str, Any]]:
+    """TASK-391: joins by position on the link. The count at position N is the
+    number of links that reached at least N guests."""
+    return [{"guestNumber": number, "count": count} for number, count in sorted(counts.items())]
+
+
 def build_interaction_breakdowns(events: list[dict[str, Any]]) -> dict[str, Any]:
     """Property-level breakdowns for clicks the flat eventCounts list can't
     answer (TASK-216): which mode gets picked, which share channel gets
@@ -6202,6 +6458,7 @@ def build_interaction_breakdowns(events: list[dict[str, Any]]) -> dict[str, Any]
     share_clicked_counts: Counter = Counter()
     auth_prompt_shown: Counter = Counter()
     auth_prompt_clicked: Counter = Counter()
+    duel_guest_number_counts: Counter = Counter()
 
     for event in events:
         properties = event["properties"]
@@ -6218,6 +6475,8 @@ def build_interaction_breakdowns(events: list[dict[str, Any]]) -> dict[str, Any]
             auth_prompt_shown[str(properties.get("surface") or "unknown")] += 1
         elif event["eventName"] == "auth_prompt_clicked":
             auth_prompt_clicked[str(properties.get("surface") or "unknown")] += 1
+        elif event["eventName"] == "challenge_joined_client" and _duel_guest_number(properties):
+            duel_guest_number_counts[_duel_guest_number(properties)] += 1
 
     auth_prompt_ctr = []
     for surface in sorted(set(auth_prompt_shown) | set(auth_prompt_clicked)):
@@ -6240,6 +6499,7 @@ def build_interaction_breakdowns(events: list[dict[str, Any]]) -> dict[str, Any]
             for (channel, object_type), count in share_clicked_counts.most_common()
         ],
         "authPromptCtr": auth_prompt_ctr,
+        "duelGuestNumber": _duel_guest_number_rows(duel_guest_number_counts),
     }
 
 

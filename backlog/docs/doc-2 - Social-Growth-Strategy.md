@@ -152,13 +152,25 @@ Decision record: `ADR-168`. Data: 90 days to 2026-12-09.
 - Zero cost: client-side code, existing AWS resources, no paid acquisition
   (`TASK-83` stays closed until D7 passes), no paid services.
 
-### Next steps, in order
+### Next steps, in order (updated 2026-12-18, `ADR-169`)
 
-1. Release the fixes to Android users (`TASK-386`, needs the user's
-   versionCode confirmation).
-2. Per-surface viral scoreboard on the dashboard (`TASK-388`).
-3. Re-measure the loop after 1.14.0, not before 2026-12-23 (`TASK-389`).
+Interim reading 8.7 days after 1.14.0: 100 new players bring about 5 more
+(118 of 2216 in 90 days). Repairing the share layer made the numbers true
+but has not visibly moved that rate.
+
+Done on the web on 2026-12-18 (`ADR-170`): a Duel link works for a whole
+group (`TASK-391`; 35 of 97 guests had found it already taken), and our own
+weekly PageSpeed report no longer counts as visitors (`TASK-392`).
+
+1. Re-measure the loop after 1.14.0, not before 2026-12-23 (`TASK-389`),
+   then decide on Spread the guilt (9 completed shares, 65 dismissed).
+   Success signal for the group link: guests beyond the first per link
+   (dashboard, Moral Duel tab) and Duel-referred share of new players.
+2. Android release with the group link (1.15.0), needs the user's
+   versionCode confirmation.
+3. Per-surface viral scoreboard on the dashboard (`TASK-388`).
 4. Android image share (`TASK-387`).
-5. SEO visitors: measure them on their own (`TASK-382`), then give them a
-   reason to challenge someone (`TASK-390`).
+5. SEO visitors: they start as often as others but finish less; measure them
+   on their own (`TASK-382`), then give them a reason to challenge someone
+   (`TASK-390`).
 6. D7 retention stays the gate for paid acquisition (`TASK-273`).

@@ -54,6 +54,13 @@
   max-width: 320px;
 }
 
+.challenge-comparison-link {
+  margin-top: 20px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
 .challenge-progress {
   font-family: var(--font-family);
   color: var(--text-dim);
