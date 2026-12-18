@@ -278,12 +278,11 @@ The built files will be in `web/dist/` and can be deployed to any static hosting
 The backend automatically deploys via GitHub Actions on push to main.
 
 **Quick Setup:**
-1. **Get AWS credentials** (if not already configured)
+1. **AWS access** needs no stored key: GitHub Actions assumes the role in
+   `backend/terraform/github_deploy.tf`
 2. **Add GitHub secrets:**
    - Go to: Repository → **Settings** → **Secrets and variables** → **Actions**
    - Add these secrets:
-     - `AWS_ACCESS_KEY_ID` (required)
-     - `AWS_SECRET_ACCESS_KEY` (required)
      - `GROQ_API_KEY` (optional)
 3. **Push to trigger deployment:**
    ```bash
