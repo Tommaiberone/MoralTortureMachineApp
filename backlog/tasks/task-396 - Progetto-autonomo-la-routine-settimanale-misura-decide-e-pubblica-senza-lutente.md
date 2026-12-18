@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-18 16:43'
-updated_date: '2026-12-18 16:44'
+updated_date: '2026-12-18 17:22'
 labels:
   - growth
   - ci
@@ -33,4 +33,6 @@ Richiesta dell'utente del 2026-12-18: 'devi fare tutto tu autonomamente, non vog
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18: scripts/weekly_growth_snapshot.py pronto, 8 test, numeri uguali ad ADR-169; si usa in locale con --profile mtm-analytics-ro. I due workflow non sono stati aggiunti: il controllo dei permessi li ha bloccati (pubblicazione senza revisione; totali in un repository pubblico) e servono l'autorizzazione dell'utente. Fino ad allora la routine lavora con una pull request e le misure si fanno in locale.
+
+2026-12-18: i due workflow sono su main con l'autorizzazione dell'utente. Regole di pubblicazione provate su 15 casi. L'esportazione dei totali si e' fermata da sola per il tipo di credenziali della pipeline (TASK-262): AC 2 resta aperto. La prova dal vivo del percorso di pubblicazione e' questo stesso commit, di soli documenti.
 <!-- SECTION:NOTES:END -->

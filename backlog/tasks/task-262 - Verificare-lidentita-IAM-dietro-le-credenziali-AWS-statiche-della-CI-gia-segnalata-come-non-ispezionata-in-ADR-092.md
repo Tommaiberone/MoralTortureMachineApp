@@ -6,7 +6,7 @@ title: >-
 status: Open Points
 assignee: []
 created_date: '2026-09-04 15:04'
-updated_date: '2026-09-04 15:06'
+updated_date: '2026-12-18 17:22'
 labels:
   - infra
   - security
@@ -24,7 +24,13 @@ App walkthrough TASK-190 (2026-09-04, agente infra + verifica diretta): deploy.y
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Verificato quale utente/ruolo IAM sta dietro AWS_ACCESS_KEY_ID/SECRET oggi (root o IAM user dedicato? quali permessi ha davvero?)
+- [x] #1 Verificato quale utente/ruolo IAM sta dietro AWS_ACCESS_KEY_ID/SECRET oggi (root o IAM user dedicato? quali permessi ha davvero?)
 - [ ] #2 Deciso se migrare a OIDC (role-to-assume, sfruttando l'id-token:write gia' dichiarato ma inutilizzato) invece delle chiavi statiche, o se restare su chiavi statiche con un IAM user scoped e la rotazione documentata - entrambe opzioni valide, ma la scelta va fatta esplicitamente
-- [ ] #3 Confermato (via GitHub Actions run log o rotazione della chiave) che admin-cli e' davvero l'identita' dietro AWS_ACCESS_KEY_ID/SECRET nei repo secrets
+- [x] #3 Confermato (via GitHub Actions run log o rotazione della chiave) che admin-cli e' davvero l'identita' dietro AWS_ACCESS_KEY_ID/SECRET nei repo secrets
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18: identita' verificata con una run reale (TASK-396). Non e' quella ipotizzata qui; l'esito e' stato comunicato all'utente e non e' scritto nel task perche' il repository e' pubblico. La scelta dell'AC 2 ora e' urgente: consigliato OIDC, a partire da un ruolo di sola lettura sulle due tabelle analytics.
+<!-- SECTION:NOTES:END -->
