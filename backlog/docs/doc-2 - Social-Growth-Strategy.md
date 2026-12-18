@@ -162,6 +162,9 @@ Done on the web on 2026-12-18 (`ADR-170`): a Duel link works for a whole
 group (`TASK-391`; 35 of 97 guests had found it already taken), and our own
 weekly PageSpeed report no longer counts as visitors (`TASK-392`).
 
+From 2026-12-18 the weekly routine does these on its own with fresh totals
+(`ADR-171`, rules in `doc-3`); only Android releases wait for the user.
+
 1. Re-measure the loop after 1.14.0, not before 2026-12-23 (`TASK-389`),
    then decide on Spread the guilt (9 completed shares, 65 dismissed).
    Success signal for the group link: guests beyond the first per link

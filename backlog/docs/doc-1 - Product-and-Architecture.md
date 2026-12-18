@@ -1176,6 +1176,15 @@ dev table, or `/dev` SSM hierarchy.
   for thresholds, ranking and radar matching. The workflow retains compact,
   private aggregate report artifacts for 90 days and reads prior artifacts only
   through the GitHub Actions read permission; unavailable history is non-fatal.
+- **Unattended weekly loop** (`TASK-396`, `ADR-171`): on Wednesdays
+  `weekly-growth-snapshot.yml` writes analytics totals to the `growth-data`
+  branch (public, totals only, via `scripts/weekly_growth_snapshot.py`); the
+  cloud routine reads them, works on a `routine/weekly-*` branch and marks a
+  finished commit `[publish]`; `routine-publish.yml` tests the merge, refuses
+  what needs the user (`versionCode`, Terraform, workflows, dependencies, agent
+  rules), deploys and reverts if the live site is not well. The routine's own
+  rules and run log are in `doc-3`. Every module in `backend/tests` runs both
+  there and in `deploy.yml`, with AWS pointed at an unreachable endpoint.
 - PageSpeed is measured for home plus every configured bilingual discovery
   landing, with mobile/desktop results named by route. The audited URLs carry
   `mtm_audit=1`, which makes `trackEvent` send nothing, so the report no longer

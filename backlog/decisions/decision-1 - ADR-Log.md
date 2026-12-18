@@ -6840,6 +6840,32 @@ whose first guest finished before this deploy have no result row for that person
 (30 days). App version 1.14.0 -> 1.15.0, `versionCode` stays 34: the web has the new flow from this deploy, Android only after a release
 that the user must confirm. `TASK-389` must read the Duel before and after 2026-12-18 separately.
 
+### ADR-171 — The weekly routine measures and publishes on its own, inside fixed limits (`TASK-396`, user mandate 2026-12-18)
+
+Context: the user does not want to ask for analyses, test by hand or review the routine's work. The routine could not work alone: it has
+no AWS access, and its pull requests waited for a person. The user approved both workflows below on 2026-12-18.
+
+Options for the data: AWS keys in the cloud session (rejected: a long-lived secret in an unattended agent); a scoped export job (chosen).
+Options for publishing: let the routine push to `main` (rejected: nothing would check it); GitHub auto-merge (rejected: it cannot refuse
+by content or take a bad deploy back); a workflow that checks, merges, deploys and reverts (chosen).
+
+Decision:
+
+- `weekly-growth-snapshot.yml` runs on Wednesdays at 15:17 UTC, before the routine. `scripts/weekly_growth_snapshot.py` reuses the
+  backend's analytics functions and writes totals only to the `growth-data` branch. It uses the same deploy identity as `tail-logs.yml`
+  (`ADR-092`), only scans the two analytics tables and refuses root credentials.
+- The repository is public, so those totals are public. They are of the same kind already written in this log. Labels set by a browser
+  are checked against fixed lists or patterns, so no identifier or free text can reach the file or the agent that reads it.
+- `routine-publish.yml` starts only from a commit marked `[publish]` on a `routine/weekly-*` branch. It merges with the current `main`,
+  runs every backend test, lint and the production build, pushes, starts the deploy and checks the live site. If the deploy or the check
+  fails, it reverts the merge and deploys again.
+- It refuses, and fails closed when it cannot read a value: a changed `versionCode`, Terraform, workflows, dependencies, environment
+  files, agent rules, the snapshot script, and deleted backend tests. Android releases still need the user's explicit yes (`ADR-017`).
+
+Consequences: web and API changes of the routine go live without a person, so its limits are the checks above plus `doc-3`. Zero AWS
+cost beyond one weekly scan of two small tables. To stop everything: pause the routine, or disable the Routine Publish workflow on GitHub.
+Android keeps the last released version until the user confirms a new one, so API changes must stay compatible with it.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,
