@@ -396,6 +396,7 @@ resource "aws_iam_role_policy" "github_deploy_backend" {
           "cognito-idp:GetGroup",
           "cognito-idp:GetUserPoolMfaConfig",
           "cognito-idp:ListTagsForResource",
+          "cognito-idp:ListUserPoolClients",
           "cognito-idp:SetUserPoolMfaConfig",
           "cognito-idp:TagResource",
           "cognito-idp:UntagResource",

@@ -56,17 +56,18 @@ minutes stops being a meaningful signal.
 
 ## Ops error alerts: email + DynamoDB history (TASK-104/129/130)
 
-Every 4xx/5xx API response (including an uncaught exception) both emails the
-`ops_alerts` topic above and writes one item to the `ops_error_alerts`
-DynamoDB table (`backend/terraform/main.tf`), coalesced to at most one
-notification per `(status_code, route signature)` per 600s per warm Lambda
-container (ADR-045/059). The table keeps a 30-day TTL history, so an alert
+Every 4xx/5xx API response (including an uncaught exception) writes one item
+to the `ops_error_alerts` DynamoDB table (`backend/terraform/main.tf`),
+coalesced to at most one per `(status_code, route signature)` per 600s per
+warm Lambda container (ADR-045/059). It also emails the `ops_alerts` topic
+above, but only for a 5xx, or for a 400/404/422 on a write to a real route
+(ADR-174): other 4xx are players and bots behaving normally. The table keeps a 30-day TTL history, so an alert
 that already scrolled out of the inbox can still be looked up.
 
 To inspect it directly:
 
 ```bash
-aws --profile personal dynamodb scan --table-name prod-moral-torture-machine-ops-error-alerts
+aws --profile mtm-ops-alerts-writer --region eu-west-1 dynamodb scan --table-name prod-moral-torture-machine-ops-error-alerts
 ```
 
 Run the `ops-alerts-sweep` skill (`.claude/commands/ops-alerts-sweep.md`,

@@ -1962,9 +1962,26 @@ def _record_ops_error_alert(method: str, status_code: int, path: str, path_signa
         logger.exception("Failed to persist ops error alert to DynamoDB")
 
 
+def _should_email_ops(method: str, status_code: int, path_signature: str) -> bool:
+    """TASK-399/ADR-174: email only what can mean the product is broken.
+
+    A server error always does. So can a refused write on a real route: the
+    TASK-193/212 regressions were a 400 and a 404 on POST /challenges. The
+    rest is players and bots behaving normally (a mistyped room code, a
+    latecomer, a probe on a path that does not exist) and stays in the table.
+    """
+    if status_code >= 500:
+        return True
+    return (
+        status_code in (400, 404, 422)
+        and method in ("POST", "PUT", "PATCH", "DELETE")
+        and path_signature != "unmatched"
+    )
+
+
 def _notify_ops_of_error(request: Request, status_code: int, detail: str) -> None:
-    """Best-effort SNS email + DynamoDB record for a 4xx/5xx response
-    (TASK-104/TASK-129). Reuses the existing ops_alerts topic
+    """Best-effort DynamoDB record for a 4xx/5xx response, plus an SNS email
+    when _should_email_ops says so (TASK-104/129/399). Reuses the ops_alerts topic
     (ADR-031/backend/terraform/observability.tf); a failure here must never
     affect the response already produced."""
     signature = _request_path_signature(request, status_code)
@@ -1972,6 +1989,8 @@ def _notify_ops_of_error(request: Request, status_code: int, detail: str) -> Non
         return
     _record_ops_error_alert(request.method, status_code, signature, signature, detail)
     if not OPS_ERROR_NOTIFICATIONS_ENABLED or not OPS_ALERTS_TOPIC_ARN:
+        return
+    if not _should_email_ops(request.method, status_code, signature):
         return
     try:
         sns_client.publish(

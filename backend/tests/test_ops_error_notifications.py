@@ -173,6 +173,46 @@ class NotifyOpsOfErrorTests(unittest.TestCase):
         self.assertIn("expirationTime", item)
 
 
+class ShouldEmailOpsTests(unittest.TestCase):
+    """TASK-399: players' ordinary mistakes are recorded, not emailed."""
+
+    def test_server_errors_always_email(self):
+        for method in ("GET", "POST"):
+            self.assertTrue(backend_module._should_email_ops(method, 500, "/get-dilemma"))
+        self.assertTrue(backend_module._should_email_ops("GET", 503, "unmatched"))
+
+    def test_refused_writes_on_real_routes_email(self):
+        for status_code in (400, 404, 422):
+            self.assertTrue(backend_module._should_email_ops("POST", status_code, "/challenges"))
+
+    def test_ordinary_player_and_bot_outcomes_do_not_email(self):
+        for method, status_code, signature in (
+            ("GET", 404, "/party-rooms/{room_code}"),
+            ("GET", 400, "/daily-moral-crime"),
+            ("GET", 401, "/users/me/archetype"),
+            ("GET", 405, "/gamebook-waitlist"),
+            ("GET", 404, "unmatched"),
+            ("POST", 404, "unmatched"),
+            ("POST", 409, "/party-rooms/{room_code}/join"),
+            ("POST", 429, "/analyze-results"),
+        ):
+            with self.subTest(method=method, status=status_code, route=signature):
+                self.assertFalse(backend_module._should_email_ops(method, status_code, signature))
+
+    def test_an_error_that_is_not_emailed_is_still_recorded(self):
+        backend_module._ops_notification_last_sent.clear()
+        request = Mock(method="GET", scope={"route": Mock(path="/party-rooms/{room_code}")})
+        with (
+            patch.object(backend_module, "OPS_ALERTS_TOPIC_ARN", "arn:aws:sns:eu-west-1:123:topic"),
+            patch.object(backend_module, "OPS_ERROR_NOTIFICATIONS_ENABLED", True),
+            patch.object(backend_module, "sns_client") as sns_client,
+            patch.object(backend_module, "ops_error_alerts_table") as table,
+        ):
+            backend_module._notify_ops_of_error(request, 404, "Room not found")
+        table.put_item.assert_called_once()
+        sns_client.publish.assert_not_called()
+
+
 class NotifyOpsMiddlewareExpectedErrorTests(unittest.TestCase):
     """TASK-140: request.state.expected_business_error lets a route opt a
     specific, already-known-expected 4xx (e.g. the TASK-136 login gate) out
