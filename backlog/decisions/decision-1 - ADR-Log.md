@@ -6869,6 +6869,21 @@ Consequences: web and API changes of the routine go live without a person, so it
 cost beyond one weekly scan of two small tables. To stop everything: pause the routine, or disable the Routine Publish workflow on GitHub.
 Android keeps the last released version until the user confirms a new one, so API changes must stay compatible with it.
 
+### ADR-172 — GitHub Actions reads analytics with a keyless, read-only role (`TASK-396`, `TASK-262`, approved by the user 2026-12-18)
+
+Context: the weekly export refused the pipeline's stored AWS keys (`ADR-171`), which are far broader than it needs.
+
+Options: reuse the stored keys (rejected, `CLAUDE.md`); copy the local `mtm-analytics-ro` keys into GitHub (rejected: a second long-lived
+copy of a secret); a role that GitHub jobs assume with their own short-lived token (chosen).
+
+Decision: `backend/terraform/github_oidc.tf` adds GitHub's identity provider and the role `moral-torture-machine-github-analytics-reader`.
+It allows `dynamodb:Scan` on `user_analytics` and `product_events`, nothing else. Only jobs of this repository running from `main` can
+use it; pull requests, forks, other branches and jobs tied to a GitHub environment are refused. No key is stored.
+
+Consequences: IAM and STS are free. The identity provider is one per AWS account: another project in the account must refer to this one
+instead of creating its own. `deploy.yml` and `tail-logs.yml` still use the stored keys; moving them to a deploy role, then deleting the
+keys, is what remains of `TASK-262`.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,

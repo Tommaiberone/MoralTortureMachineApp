@@ -1178,7 +1178,9 @@ dev table, or `/dev` SSM hierarchy.
   through the GitHub Actions read permission; unavailable history is non-fatal.
 - **Unattended weekly loop** (`TASK-396`, `ADR-171`): on Wednesdays
   `weekly-growth-snapshot.yml` writes analytics totals to the `growth-data`
-  branch (public, totals only, via `scripts/weekly_growth_snapshot.py`); the
+  branch (public, totals only, via `scripts/weekly_growth_snapshot.py`, with
+  the keyless read-only role in `backend/terraform/github_oidc.tf`, `ADR-172`);
+  the
   cloud routine reads them, works on a `routine/weekly-*` branch and marks a
   finished commit `[publish]`; `routine-publish.yml` tests the merge, refuses
   what needs the user (`versionCode`, Terraform, workflows, dependencies, agent

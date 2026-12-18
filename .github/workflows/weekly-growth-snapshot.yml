@@ -18,6 +18,9 @@ jobs:
   measure:
     name: Read analytics totals
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,12 +39,16 @@ jobs:
           AWS_MAX_ATTEMPTS: '1'
         run: python -m unittest backend.tests.test_weekly_growth_snapshot
 
-      # Same scoped deploy identity as tail-logs.yml (ADR-092); the script only
-      # scans the two analytics tables and refuses root credentials.
+      # No stored key: a role that can only scan the two analytics tables, for
+      # jobs running from main (backend/terraform/github_oidc.tf, ADR-172).
+      # Never replace it with the deploy secrets; the script refuses root.
+      - name: Get temporary read-only credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::586250839220:role/moral-torture-machine-github-analytics-reader
+          aws-region: eu-west-1
+
       - name: Read the two analytics tables
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: python scripts/weekly_growth_snapshot.py --output snapshot.json
 
       - uses: actions/upload-artifact@v4
