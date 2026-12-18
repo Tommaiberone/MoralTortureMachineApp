@@ -4,7 +4,7 @@ title: 'Duel: un link sfida giocabile da piu persone, non solo dal primo che lo 
 status: Done
 assignee: []
 created_date: '2026-12-18 15:32'
-updated_date: '2026-12-18 15:51'
+updated_date: '2026-12-18 16:43'
 labels:
   - virality
   - moral-duel
@@ -35,4 +35,6 @@ Da ADR-169 (2026-12-18). Oggi POST /challenges/{token}/join accetta un solo invi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18: fatto (ADR-170). Dal secondo ospite in poi lo stesso link crea una sfida gemella; il creatore vede la classifica degli ospiti e puo' rimandare lo stesso link senza login. Massimo 50 ospiti per link. Verifiche: 60 test Duel (14 nuovi, con tabella in memoria), 89 analytics, 25 utenti, lint e build:prod. Nessuna prova in un browser o su un telefono reale. Versione 1.14.0 -> 1.15.0, versionCode 34 invariato: il web ha il nuovo flusso col deploy, Android solo con un rilascio da confermare. Limite accettato: per i link nati prima di questo deploy il primo ospite non compare nella classifica.
+
+2026-12-18: giro completo via HTTP su tabelle DynamoDB simulate con moto (schema letto da Terraform): creatore, tre ospiti sullo stesso link, spettatore e app 1.14.0 (409). Risultati corretti; le righe degli ospiti non contengono identita' e scadono tutte.
 <!-- SECTION:NOTES:END -->
