@@ -3,9 +3,10 @@ id: TASK-394
 title: >-
   CI: eseguire tutti i test backend prima del deploy, non solo
   test_analytics_models
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18 15:51'
+updated_date: '2026-12-18 15:53'
 labels:
   - ci
   - technical-debt

@@ -141,8 +141,16 @@ jobs:
       - name: Check DynamoDB tag values
         run: python scripts/check_dynamodb_tag_values.py terraform/main.tf
 
+      # TASK-394: every module in backend/tests, by name (`unittest discover`
+      # cannot import this layout). The unreachable endpoint guarantees that no
+      # test ever talks to AWS.
       - name: Run backend unit tests
-        run: cd .. && python -m unittest backend.tests.test_analytics_models
+        env:
+          AWS_ENDPOINT_URL: http://127.0.0.1:9
+          AWS_MAX_ATTEMPTS: '1'
+        run: |
+          cd ..
+          python -m unittest $(ls backend/tests/test_*.py | sed 's#/#.#g; s#\.py$##')
 
   # Job 2: Deploy Backend
   backend-deploy:
