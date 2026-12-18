@@ -6862,6 +6862,9 @@ Decision:
 - It refuses, and fails closed when it cannot read a value: a changed `versionCode`, Terraform, workflows, dependencies, environment
   files, agent rules, the snapshot script, and deleted backend tests. Android releases still need the user's explicit yes (`ADR-017`).
 
+First run, 2026-12-18: the export refused to start, because the pipeline identity is not the scoped one that `ADR-092` assumed. The
+check stays. No totals reach the routine until a read-only role limited to the two analytics tables exists (`TASK-262`, user decision).
+
 Consequences: web and API changes of the routine go live without a person, so its limits are the checks above plus `doc-3`. Zero AWS
 cost beyond one weekly scan of two small tables. To stop everything: pause the routine, or disable the Routine Publish workflow on GitHub.
 Android keeps the last released version until the user confirms a new one, so API changes must stay compatible with it.
