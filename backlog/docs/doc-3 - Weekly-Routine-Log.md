@@ -31,6 +31,8 @@ only records what each run tried and how it ended.
 6. **Always leave a line.** Add the row with the first commit (outcome
    `started`) and update it at the end. Local sessions update the outcome when
    they merge or close the pull request.
+7. **Stay on the goal.** The routine works on the app and its growth. Gamebook
+   tasks (`TASK-312` to `TASK-364`) are out of its scope unless the user asks.
 
 Outcomes: `started`, `finished`, `interrupted`, `merged`, `closed`, `nothing`.
 
