@@ -3,10 +3,10 @@ id: TASK-262
 title: >-
   Verificare l'identita' IAM dietro le credenziali AWS statiche della CI, gia'
   segnalata come non ispezionata in ADR-092
-status: Open Points
+status: In Progress
 assignee: []
 created_date: '2026-09-04 15:04'
-updated_date: '2026-12-18 17:33'
+updated_date: '2026-12-18 17:50'
 labels:
   - infra
   - security

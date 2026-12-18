@@ -1233,7 +1233,8 @@ resource "aws_cognito_user_group" "admins" {
 
 # IAM Role for Lambda
 resource "aws_iam_role" "lambda_role" {
-  name = "${var.stack_name}-lambda-role"
+  name                 = "${var.stack_name}-lambda-role"
+  permissions_boundary = aws_iam_policy.workload_boundary.arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -1369,7 +1370,8 @@ resource "aws_iam_role_policy" "lambda_permissions" {
 # timer-triggered function from reading dilemmas, calling Groq, or publishing
 # operational alerts.
 resource "aws_iam_role" "retention_sweep_role" {
-  name = "${var.stack_name}-retention-sweep-role"
+  name                 = "${var.stack_name}-retention-sweep-role"
+  permissions_boundary = aws_iam_policy.workload_boundary.arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -1612,7 +1614,8 @@ resource "aws_lambda_permission" "retention_sweep" {
 # invocations per month at no charge (this uses about 720), and Lambda
 # includes 1,000,000 requests and 400,000 GB-seconds per month.
 resource "aws_iam_role" "push_digest_role" {
-  name = "${var.stack_name}-push-digest-role"
+  name                 = "${var.stack_name}-push-digest-role"
+  permissions_boundary = aws_iam_policy.workload_boundary.arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -1725,7 +1728,8 @@ resource "aws_lambda_function" "push_digest" {
 }
 
 resource "aws_iam_role" "push_digest_scheduler_role" {
-  name = "${var.stack_name}-push-digest-scheduler-role"
+  name                 = "${var.stack_name}-push-digest-scheduler-role"
+  permissions_boundary = aws_iam_policy.workload_boundary.arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

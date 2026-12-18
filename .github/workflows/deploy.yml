@@ -26,6 +26,11 @@ on:
         required: false
         default: true
         type: boolean
+      keyless_trial:
+        description: 'Temporary (TASK-262): deploy with the keyless AWS role instead of the stored keys'
+        required: false
+        default: false
+        type: boolean
       publish_to_play_store:
         description: 'Publish the signed AAB to Google Play (requires a prior manual release on the target track)'
         required: false
@@ -44,6 +49,7 @@ on:
 
 env:
   AWS_REGION: eu-west-1
+  AWS_DEPLOY_ROLE: arn:aws:iam::586250839220:role/moral-torture-machine-github-deploy
   PYTHON_VERSION: '3.11'
   NODE_VERSION: '22'
   TERRAFORM_VERSION: 1.9.0
@@ -181,8 +187,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ github.event.inputs.keyless_trial == 'true' && env.AWS_DEPLOY_ROLE || '' }}
+          aws-access-key-id: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_ACCESS_KEY_ID || '' }}
+          aws-secret-access-key: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_SECRET_ACCESS_KEY || '' }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Set up Python
@@ -337,8 +344,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ github.event.inputs.keyless_trial == 'true' && env.AWS_DEPLOY_ROLE || '' }}
+          aws-access-key-id: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_ACCESS_KEY_ID || '' }}
+          aws-secret-access-key: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_SECRET_ACCESS_KEY || '' }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Setup Terraform
@@ -419,8 +427,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ github.event.inputs.keyless_trial == 'true' && env.AWS_DEPLOY_ROLE || '' }}
+          aws-access-key-id: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_ACCESS_KEY_ID || '' }}
+          aws-secret-access-key: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_SECRET_ACCESS_KEY || '' }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Upload to S3
@@ -632,6 +641,10 @@ jobs:
        contains(github.event.head_commit.message, '[populate-db-append]') ||
        (github.event_name == 'workflow_dispatch' && github.event.inputs.populate_dynamodb == 'true'))
 
+    permissions:
+      contents: read
+      id-token: write
+
     environment:
       name: ${{ needs.setup.outputs.environment }}
 
@@ -646,8 +659,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ github.event.inputs.keyless_trial == 'true' && env.AWS_DEPLOY_ROLE || '' }}
+          aws-access-key-id: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_ACCESS_KEY_ID || '' }}
+          aws-secret-access-key: ${{ github.event.inputs.keyless_trial != 'true' && secrets.AWS_SECRET_ACCESS_KEY || '' }}
           aws-region: ${{ env.AWS_REGION }}
       - name: Install dependencies
         run: pip install boto3 jq
