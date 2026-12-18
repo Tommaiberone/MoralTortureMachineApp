@@ -6852,8 +6852,8 @@ by content or take a bad deploy back); a workflow that checks, merges, deploys a
 Decision:
 
 - `weekly-growth-snapshot.yml` runs on Wednesdays at 15:17 UTC, before the routine. `scripts/weekly_growth_snapshot.py` reuses the
-  backend's analytics functions and writes totals only to the `growth-data` branch. It uses the same deploy identity as `tail-logs.yml`
-  (`ADR-092`), only scans the two analytics tables and refuses root credentials.
+  backend's analytics functions and writes totals only to the `growth-data` branch. It only scans the two analytics tables and refuses
+  root credentials. Its AWS access is the keyless role of `ADR-172`.
 - The repository is public, so those totals are public. They are of the same kind already written in this log. Labels set by a browser
   are checked against fixed lists or patterns, so no identifier or free text can reach the file or the agent that reads it.
 - `routine-publish.yml` starts only from a commit marked `[publish]` on a `routine/weekly-*` branch. It merges with the current `main`,
@@ -6863,7 +6863,7 @@ Decision:
   files, agent rules, the snapshot script, and deleted backend tests. Android releases still need the user's explicit yes (`ADR-017`).
 
 First run, 2026-12-18: the export refused to start, because the pipeline identity is not the scoped one that `ADR-092` assumed. The
-check stays. No totals reach the routine until a read-only role limited to the two analytics tables exists (`TASK-262`, user decision).
+check stays. `ADR-172` gave it its own read-only role the same day, and the second run stored the first totals.
 
 Consequences: web and API changes of the routine go live without a person, so its limits are the checks above plus `doc-3`. Zero AWS
 cost beyond one weekly scan of two small tables. To stop everything: pause the routine, or disable the Routine Publish workflow on GitHub.

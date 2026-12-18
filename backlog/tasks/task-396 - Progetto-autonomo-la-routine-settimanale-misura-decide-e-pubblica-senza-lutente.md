@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-18 16:43'
-updated_date: '2026-12-18 17:22'
+updated_date: '2026-12-18 17:32'
 labels:
   - growth
   - ci
@@ -24,9 +24,9 @@ Richiesta dell'utente del 2026-12-18: 'devi fare tutto tu autonomamente, non vog
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Uno script produce i totali di crescita con un solo comando, senza dati di singole persone
-- [ ] #2 La routine legge ogni settimana numeri aggiornati senza credenziali AWS
+- [x] #2 La routine legge ogni settimana numeri aggiornati senza credenziali AWS
 - [ ] #3 Il lavoro finito della routine arriva online senza una persona, con controlli e ritorno indietro automatico
-- [ ] #4 versionCode, infrastruttura e dipendenze restano fuori dalla pubblicazione automatica
+- [x] #4 versionCode, infrastruttura e dipendenze restano fuori dalla pubblicazione automatica
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -35,4 +35,6 @@ Richiesta dell'utente del 2026-12-18: 'devi fare tutto tu autonomamente, non vog
 2026-12-18: scripts/weekly_growth_snapshot.py pronto, 8 test, numeri uguali ad ADR-169; si usa in locale con --profile mtm-analytics-ro. I due workflow non sono stati aggiunti: il controllo dei permessi li ha bloccati (pubblicazione senza revisione; totali in un repository pubblico) e servono l'autorizzazione dell'utente. Fino ad allora la routine lavora con una pull request e le misure si fanno in locale.
 
 2026-12-18: i due workflow sono su main con l'autorizzazione dell'utente. Regole di pubblicazione provate su 15 casi. L'esportazione dei totali si e' fermata da sola per il tipo di credenziali della pipeline (TASK-262): AC 2 resta aperto. La prova dal vivo del percorso di pubblicazione e' questo stesso commit, di soli documenti.
+
+2026-12-18: esportazione attiva con il ruolo di sola lettura di ADR-172 (run 50350131305); i totali coincidono con la lettura locale. AC 3 si chiude quando la routine pubblica la prima modifica di codice: finora e' stato provato dal vivo solo il percorso dei documenti.
 <!-- SECTION:NOTES:END -->

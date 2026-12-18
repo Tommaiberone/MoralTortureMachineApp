@@ -42,8 +42,8 @@ Outcomes: `started`, `finished`, `interrupted`, `refused`, `reverted`,
 this week's totals; `snapshots/` keeps the earlier weeks. Read `readingNotes`
 first. If the file is missing or older than two days, say so in one line,
 decide nothing on numbers (no A/B conclusion, no removal) and choose the work
-from the "Next steps" in `doc-2`. The first export on 2026-12-18 was refused
-by its own credential check; it starts working when `TASK-262` is solved.
+from the "Next steps" in `doc-2`. The export works since 2026-12-18
+(`ADR-172`).
 
 Use the numbers to choose the work and to judge the last change. Close an A/B
 test only with `abs(zAgainstMostSeen) >= 1.96` and `enoughPeople` on both sides,

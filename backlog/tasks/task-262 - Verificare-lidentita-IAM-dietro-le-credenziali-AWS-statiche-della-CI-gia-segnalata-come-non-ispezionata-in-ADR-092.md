@@ -6,7 +6,7 @@ title: >-
 status: Open Points
 assignee: []
 created_date: '2026-09-04 15:04'
-updated_date: '2026-12-18 17:22'
+updated_date: '2026-12-18 17:33'
 labels:
   - infra
   - security
@@ -33,4 +33,6 @@ App walkthrough TASK-190 (2026-09-04, agente infra + verifica diretta): deploy.y
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18: identita' verificata con una run reale (TASK-396). Non e' quella ipotizzata qui; l'esito e' stato comunicato all'utente e non e' scritto nel task perche' il repository e' pubblico. La scelta dell'AC 2 ora e' urgente: consigliato OIDC, a partire da un ruolo di sola lettura sulle due tabelle analytics.
+
+2026-12-18: primo passo fatto, la lettura delle analytics usa OIDC senza chiavi (ADR-172). Resta: un ruolo OIDC per deploy.yml e tail-logs.yml limitato ai servizi che Terraform gestisce, una pubblicazione di prova, poi eliminare le chiavi salvate. I job con environment: prod hanno un sub diverso (repo:...:environment:prod). Da' accesso ampio, quindi serve l'ok dell'utente.
 <!-- SECTION:NOTES:END -->
