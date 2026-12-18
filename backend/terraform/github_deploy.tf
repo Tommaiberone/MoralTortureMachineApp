@@ -312,14 +312,18 @@ resource "aws_iam_role_policy" "github_deploy_backend" {
         ]
       },
       {
+        # Concurrency: a deploy must be able to undo the account's cost kill
+        # switch, which sets it to 0 (doc-1).
         Sid    = "Functions"
         Effect = "Allow"
         Action = [
           "lambda:AddPermission",
           "lambda:CreateFunction",
           "lambda:DeleteFunction",
+          "lambda:DeleteFunctionConcurrency",
           "lambda:Get*",
           "lambda:List*",
+          "lambda:PutFunctionConcurrency",
           "lambda:RemovePermission",
           "lambda:TagResource",
           "lambda:UntagResource",
@@ -469,7 +473,9 @@ resource "aws_iam_role_policy" "github_deploy_frontend" {
         Sid    = "SiteDelivery"
         Effect = "Allow"
         Action = [
+          "cloudfront:CreateFunction",
           "cloudfront:CreateInvalidation",
+          "cloudfront:DeleteFunction",
           "cloudfront:DescribeFunction",
           "cloudfront:GetDistribution",
           "cloudfront:GetDistributionConfig",

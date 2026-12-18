@@ -1301,9 +1301,17 @@ dev table, or `/dev` SSM hierarchy.
   lookup - `TASK-67`) per transient network source by default. It adds no AWS
   service, is configurable through Terraform, and is deliberately best-effort
   rather than a globally consistent distributed limit.
-- `TASK-104`/`TASK-129`: every 4xx/5xx response (including an uncaught
-  exception) emails the existing `ops_alerts` SNS topic (ADR-031) through a
-  `notify_ops_of_errors` middleware and also persists one item to the
+- **Keyless deploys** (`TASK-262`, `ADR-173`): `deploy.yml` and
+  `tail-logs.yml` assume `moral-torture-machine-github-deploy`
+  (`backend/terraform/github_deploy.tf`) from `main` in the `prod`
+  environment; GitHub stores no AWS key. The role covers the resources named
+  after this project and cannot change itself. Every Lambda role carries the
+  permissions boundary defined there: a new one must too, or the deploy fails.
+  A new AWS service needs an administrator first (`docs/OPERATIONS_RUNBOOK.md`).
+- `TASK-104`/`TASK-129`/`TASK-399`: every 4xx/5xx response (including an
+  uncaught exception) goes through a `notify_ops_of_errors` middleware. A 5xx,
+  or a 400/404/422 on a write to a real route, emails the existing
+  `ops_alerts` SNS topic (`ADR-174`); every one persists an item to the
   `ops_error_alerts` DynamoDB table (`backend/terraform/main.tf`,
   `PAY_PER_REQUEST` since `TASK-282`, 30-day TTL), coalesced to at most one
   notification+row per
@@ -1323,6 +1331,10 @@ dev table, or `/dev` SSM hierarchy.
   project skill that scans/groups/triages that table and deletes only the
   rows it can confidently resolve, routing anything else through the normal
   Backlog.md process instead of touching product code itself.
+- Link previews of shared profiles (`og/profiles/*.html`, `TASK-30`) are
+  written by the API, not by the site build: the upload excludes them, the API
+  deletes them with the profile, and the bucket expires them after 365 days
+  (`TASK-398`, `ADR-175`).
 - `TASK-131`: `GET /robots.txt` on the API domain returns a `200` disallow-all
   instead of a `404` - the API is not the indexable site (the frontend serves
   its own via CloudFront/S3), so a bot probing the API host directly used to

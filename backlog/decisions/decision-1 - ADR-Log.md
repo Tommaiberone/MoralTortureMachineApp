@@ -6884,6 +6884,59 @@ Consequences: IAM and STS are free. The identity provider is one per AWS account
 instead of creating its own. `deploy.yml` and `tail-logs.yml` still use the stored keys; moving them to a deploy role, then deleting the
 keys, is what remains of `TASK-262`.
 
+### ADR-173 — The pipeline deploys with a keyless role limited to this project (`TASK-262`, approved by the user 2026-12-18)
+
+Context: `deploy.yml` and `tail-logs.yml` used AWS keys stored in GitHub, far broader than the project needs. `ADR-172` had already moved
+the analytics export to a keyless role.
+
+Options: an IAM user with fewer permissions and key rotation (rejected: still a long-lived secret, and rotation is a job for a person);
+a keyless role with administrator rights (rejected: whoever can push to `main` would own the whole account); a keyless role limited to
+the resources of this project (chosen).
+
+Decision, in `backend/terraform/github_deploy.tf`:
+
+- `moral-torture-machine-github-deploy` can be assumed only by jobs of this repository that run from `main` in the `prod` environment.
+  Pull requests, forks and other branches are refused, the weekly routine's branches included.
+- It reaches only resources named after the project, in the services Terraform already manages. It cannot read players' accounts or any
+  table's content except dilemmas and daily votes. It cannot delete tables, the user pool, the bucket, the API or the distribution, nor
+  turn on paid backups.
+- It cannot change itself. The roles of the functions now carry a permissions boundary (`moral-torture-machine-workload-boundary`), and
+  the deploy role can edit a role only if it has it. Without this, it could have given a function the rights it lacks.
+
+Checks: the policies were rendered offline and evaluated (299 permissions used by the functions are all inside the boundary; 24 deploy
+actions allowed, 26 dangerous ones refused). Then trial deploys ran with the role while the stored keys were still the default.
+
+Consequences: IAM is free and nothing needs rotation. A new Lambda role must set `permissions_boundary`. A new AWS service, or any change
+to this role or to the boundary, now fails in the pipeline until an account administrator applies it: that is wanted, because it is also
+a cost decision for the user. How to do it is in `docs/OPERATIONS_RUNBOOK.md`.
+
+### ADR-174 — Alert emails only for errors that can be real faults (`TASK-399`, user request 2026-12-18)
+
+Context: the user keeps receiving emails for 400 and 404. `ADR-045` chose to email every 4xx. In the last month 40 alerts were recorded and
+none was a fault: mistyped room codes (14), the free AI limit (8), double taps on the room's next button (5), closed or unknown Duel
+links (3), a Duel request without an identity (1), bots (3), latecomers refused by a started room (2), expired logins (2), and our own manual probes (2).
+
+Options: email only 5xx (rejected: the `TASK-193` and `TASK-212` regressions were a 400 and a 404 on `POST /challenges`); mark each route
+by hand as expected (rejected: `ADR-045` already calls that a narrow exception, and every new route would start noisy); one rule (chosen).
+
+Decision: an email goes out for a 5xx, or for a 400, 404 or 422 on a write to a real route. Everything else is still recorded in
+`ops_error_alerts` for 30 days and read with `/ops-alerts-sweep`. This replaces the part of `ADR-045` about which errors are emailed; the
+cooldown stays. Under this rule, last month's 40 alerts would have sent no email.
+
+Consequences: a read route that starts failing with a 4xx by mistake no longer writes to the user; the table, the sweep and the weekly
+numbers are what shows it. The alerts also showed two product gaps, now `TASK-400` and `TASK-401`.
+
+### ADR-175 — Link previews of shared profiles live and die with the profile (`TASK-398`, 2026-12-18)
+
+Context: the site upload used `aws s3 sync --delete`, which also removed `og/profiles/*.html`, the previews the API writes for shared
+profiles (`TASK-30`). Between October and December 2026 single deploys removed up to 59 of them: after a deploy, a shared link showed
+the generic preview. That accident was also the only thing that removed the preview of a deleted profile.
+
+Decision: the upload skips `og/profiles/`. The API deletes a preview together with its profile, on account deletion and on expiry, and the
+bucket expires leftovers after 365 days, the same as a profile. Previews already lost are not rebuilt: those links still open normally.
+
+Consequences: the API and the daily sweep can delete objects under `og/profiles/` and nowhere else. Lifecycle expiry is free.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,

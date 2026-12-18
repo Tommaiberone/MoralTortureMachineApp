@@ -169,11 +169,15 @@ From 2026-12-18 the weekly routine does these on its own with fresh totals
    then decide on Spread the guilt (9 completed shares, 65 dismissed).
    Success signal for the group link: guests beyond the first per link
    (dashboard, Moral Duel tab) and Duel-referred share of new players.
-2. Confirm that Android users run 1.15.0, released on 2026-12-18 with the
+2. A button that sends the Party Room invitation (`TASK-400`), then let
+   latecomers in (`TASK-401`). In the 30 days to 2026-12-18, 19 of 34 rooms
+   never got a guest, but 14 of the 15 that did were played, with groups of up
+   to 8 people. It is the mode where one person brings the most others.
+3. Confirm that Android users run 1.15.0, released on 2026-12-18 with the
    group link (`TASK-395`).
-3. Per-surface viral scoreboard on the dashboard (`TASK-388`).
-4. Android image share (`TASK-387`).
-5. SEO visitors: they start as often as others but finish less; measure them
+4. Per-surface viral scoreboard on the dashboard (`TASK-388`).
+5. Android image share (`TASK-387`).
+6. SEO visitors: they start as often as others but finish less; measure them
    on their own (`TASK-382`), then give them a reason to challenge someone
    (`TASK-390`).
-6. D7 retention stays the gate for paid acquisition (`TASK-273`).
+7. D7 retention stays the gate for paid acquisition (`TASK-273`).

@@ -54,6 +54,20 @@ revisit them (lower the absolute counts, or switch to a rate-based metric
 math expression) once monthly invocations grow enough that 5 errors in 15
 minutes stops being a meaningful signal.
 
+## Deploy access without stored keys (TASK-262/ADR-173)
+
+The pipeline assumes `moral-torture-machine-github-deploy`. Nothing to rotate.
+
+- **"is not authorized to perform" in a deploy**: the change needs a permission
+  the role does not have, usually because it adds an AWS service. The role
+  cannot extend itself. If the change is wanted, an account administrator edits
+  `backend/terraform/github_deploy.tf` and applies that file from their own
+  session; then the deploy is run again. The live site stays as it was.
+- **A new Lambda role is refused**: set
+  `permissions_boundary = aws_iam_policy.workload_boundary.arn` on it.
+- **GitHub or its identity provider is down**: wait. There is no second way in
+  from GitHub, on purpose.
+
 ## Ops error alerts: email + DynamoDB history (TASK-104/129/130)
 
 Every 4xx/5xx API response (including an uncaught exception) writes one item
