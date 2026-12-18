@@ -6904,7 +6904,8 @@ Decision, in `backend/terraform/github_deploy.tf`:
   the deploy role can edit a role only if it has it. Without this, it could have given a function the rights it lacks.
 
 Checks: the policies were rendered offline and evaluated (299 permissions used by the functions are all inside the boundary; 24 deploy
-actions allowed, 26 dangerous ones refused). Then trial deploys ran with the role while the stored keys were still the default.
+actions allowed, 26 dangerous ones refused). Then trial deploys ran with the role while the stored keys were still the default. After a complete
+deploy without them, the two keys were deleted from GitHub on 2026-12-18.
 
 Consequences: IAM is free and nothing needs rotation. A new Lambda role must set `permissions_boundary`. A new AWS service, or any change
 to this role or to the boundary, now fails in the pipeline until an account administrator applies it: that is wanted, because it is also

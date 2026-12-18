@@ -1,9 +1,10 @@
 ---
 id: TASK-399
 title: Mail di avviso solo per errori che possono essere guasti
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18 18:08'
+updated_date: '2026-12-18 18:32'
 labels: []
 dependencies: []
 priority: high
@@ -18,7 +19,13 @@ L'utente il 2026-12-18: 'Mi continuano ad arrivare mail di errori 400 e errori 4
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una mail parte solo per 5xx, o per 400/404/422 su una scrittura verso una route reale (test)
-- [ ] #2 Gli altri 4xx restano registrati in ops_error_alerts (test)
-- [ ] #3 Runbook e ADR aggiornati
+- [x] #1 Una mail parte solo per 5xx, o per 400/404/422 su una scrittura verso una route reale (test)
+- [x] #2 Gli altri 4xx restano registrati in ops_error_alerts (test)
+- [x] #3 Runbook e ADR aggiornati
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18: in linea dal deploy 50357083133. Con la regola nuova i 40 avvisi dell'ultimo mese non avrebbero mandato nessuna mail. Dalla tabella tolti 10 avvisi gia' spiegati (doppi tocchi, bot, prove manuali).
+<!-- SECTION:NOTES:END -->

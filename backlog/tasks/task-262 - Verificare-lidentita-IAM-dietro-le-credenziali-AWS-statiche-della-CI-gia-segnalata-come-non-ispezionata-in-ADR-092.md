@@ -3,10 +3,10 @@ id: TASK-262
 title: >-
   Verificare l'identita' IAM dietro le credenziali AWS statiche della CI, gia'
   segnalata come non ispezionata in ADR-092
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-04 15:04'
-updated_date: '2026-12-18 17:50'
+updated_date: '2026-12-18 18:32'
 labels:
   - infra
   - security
@@ -25,7 +25,7 @@ App walkthrough TASK-190 (2026-09-04, agente infra + verifica diretta): deploy.y
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Verificato quale utente/ruolo IAM sta dietro AWS_ACCESS_KEY_ID/SECRET oggi (root o IAM user dedicato? quali permessi ha davvero?)
-- [ ] #2 Deciso se migrare a OIDC (role-to-assume, sfruttando l'id-token:write gia' dichiarato ma inutilizzato) invece delle chiavi statiche, o se restare su chiavi statiche con un IAM user scoped e la rotazione documentata - entrambe opzioni valide, ma la scelta va fatta esplicitamente
+- [x] #2 Deciso se migrare a OIDC (role-to-assume, sfruttando l'id-token:write gia' dichiarato ma inutilizzato) invece delle chiavi statiche, o se restare su chiavi statiche con un IAM user scoped e la rotazione documentata - entrambe opzioni valide, ma la scelta va fatta esplicitamente
 - [x] #3 Confermato (via GitHub Actions run log o rotazione della chiave) che admin-cli e' davvero l'identita' dietro AWS_ACCESS_KEY_ID/SECRET nei repo secrets
 <!-- AC:END -->
 
@@ -35,4 +35,6 @@ App walkthrough TASK-190 (2026-09-04, agente infra + verifica diretta): deploy.y
 2026-12-18: identita' verificata con una run reale (TASK-396). Non e' quella ipotizzata qui; l'esito e' stato comunicato all'utente e non e' scritto nel task perche' il repository e' pubblico. La scelta dell'AC 2 ora e' urgente: consigliato OIDC, a partire da un ruolo di sola lettura sulle due tabelle analytics.
 
 2026-12-18: primo passo fatto, la lettura delle analytics usa OIDC senza chiavi (ADR-172). Resta: un ruolo OIDC per deploy.yml e tail-logs.yml limitato ai servizi che Terraform gestisce, una pubblicazione di prova, poi eliminare le chiavi salvate. I job con environment: prod hanno un sub diverso (repo:...:environment:prod). Da' accesso ampio, quindi serve l'ok dell'utente.
+
+2026-12-18: fatto. Ruolo OIDC moral-torture-machine-github-deploy (backend/terraform/github_deploy.tf, ADR-173), limitato alle risorse del progetto e non modificabile da se stesso. Prova: prima pubblicazione di prova fermata da un solo permesso mancante (cognito-idp:ListUserPoolClients), seconda riuscita (run 50358173882), poi deploy.yml e tail-logs.yml passati al ruolo (run 50360293324 e 50360296608). I due secret AWS sono stati eliminati da GitHub.
 <!-- SECTION:NOTES:END -->

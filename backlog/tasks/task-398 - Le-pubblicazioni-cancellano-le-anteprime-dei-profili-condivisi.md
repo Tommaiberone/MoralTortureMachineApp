@@ -1,9 +1,10 @@
 ---
 id: TASK-398
 title: Le pubblicazioni cancellano le anteprime dei profili condivisi
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18 17:58'
+updated_date: '2026-12-18 18:32'
 labels: []
 dependencies: []
 priority: high
@@ -18,8 +19,14 @@ Trovato il 2026-12-18 leggendo i log di deploy.yml: 'aws s3 sync dist/ --delete'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La pubblicazione non cancella og/profiles/
-- [ ] #2 Cancellando l'account, o alla scadenza del profilo, sparisce anche la sua anteprima (test)
-- [ ] #3 Le anteprime rimaste scadono dopo 365 giorni
-- [ ] #4 Verificato nel log di una pubblicazione che nessuna anteprima viene cancellata
+- [x] #1 La pubblicazione non cancella og/profiles/
+- [x] #2 Cancellando l'account, o alla scadenza del profilo, sparisce anche la sua anteprima (test)
+- [x] #3 Le anteprime rimaste scadono dopo 365 giorni
+- [x] #4 Verificato nel log di una pubblicazione che nessuna anteprima viene cancellata
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18: in linea dal deploy 50355330720; nessuna anteprima cancellata nei log dei deploy successivi. Le anteprime perse prima non vengono ricreate: quei link si aprono normalmente, con l'anteprima generica.
+<!-- SECTION:NOTES:END -->
