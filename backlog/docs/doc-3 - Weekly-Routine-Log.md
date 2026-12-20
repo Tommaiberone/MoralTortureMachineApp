@@ -13,28 +13,21 @@ only records what each run tried and how it ended.
 
 ## Rules
 
-1. **Read before choosing.** Read this table on `main` and on every
-   `routine/weekly-*` branch not merged yet. A task that already has a
-   finished branch counts as taken, even if `main` still shows it as To Do.
-2. **Change area.** Do not pick the area of the last run. The areas are:
-   `sharing` (invites, Duel, share cards), `retention` (reasons to come back),
-   `entry` (SEO pages, first minutes of play), `content` (dilemmas, results,
-   archetypes), `store` (Google Play listing), `quality` (tests, debt, speed).
-   The same area twice in a row is allowed only to finish interrupted work.
-3. **Two attempts at most.** After two runs without a finished result, set the
-   task to Blocked with the reason and choose another one.
-4. **A refused idea stays refused.** Do not propose again what the user closed
-   without merging, or what an ADR rejected, unless new facts are cited.
-5. **Repair before adding.** A `finished` branch that is not in `main` was
-   refused by the publish checks. Read why, fix it and publish it before
-   starting anything new; rule 3 still limits the attempts.
-6. **Always leave a line.** Add the row with the first commit (outcome
-   `started`) and update it before publishing.
-7. **Stay on the goal.** The routine works on the app and its growth. Gamebook
+The rules shared by every project apply (`REGOLE-COMUNI.md`: «Passata
+automatica», «Registro delle passate», «Contro le ripetizioni»). In addition:
+
+1. **Areas.** `sharing` (invites, Duel, share cards), `retention` (reasons to
+   come back), `entry` (SEO pages, first minutes of play), `content` (dilemmas,
+   results, archetypes), `store` (Google Play listing), `quality` (tests, debt,
+   speed).
+2. **A refused idea stays refused** also when an ADR rejected it, unless new
+   facts are cited.
+3. **Stay on the goal.** The routine works on the app and its growth. Gamebook
    tasks (`TASK-312` to `TASK-364`) are out of its scope unless the user asks.
 
-Outcomes: `started`, `finished`, `interrupted`, `refused`, `reverted`,
-`nothing`. A `finished` run whose branch is in `main` is live.
+Outcomes are those of `REGOLE-COMUNI.md`: `started`, `done`, `partial`,
+`refused`, `reverted`, `blocked`, `nothing`. Rows before 2026-12-20 may use
+the older names (`finished` = `done`, `interrupted` = `partial`).
 
 ## Numbers
 
@@ -52,17 +45,17 @@ every reading that changes a decision as an ADR.
 
 ## Going live
 
-1. Work on `routine/weekly-YYYY-MM-DD` and push after every step.
-2. When the work is finished and checked, update the row below and push a last
-   commit whose message contains `[publish]`. `routine-publish.yml` then tests
-   the merge, deploys it and checks the site (`ADR-171`).
-3. Wait for the result: `git fetch origin main` and check that the branch is in
-   `main`, or read the run with `gh api`. On a refusal, fix and push a new
-   `[publish]` commit, twice at most.
-4. After a revert, the old commits are already part of `main`'s history: start
-   a new branch from `main`, revert the revert commit, fix, publish again.
-5. Never put `versionCode`, Terraform, workflows, dependencies or agent rules
-   in a routine branch: the whole change would be refused. Create a task.
+`REGOLE-COMUNI.md` («Passata automatica», «Pubblicazione automatica») says how:
+branch `routine/YYYY-MM-DD`, push after every step, last commit with
+`[pubblica]`. `.github/workflows/pubblicazione-automatica.yml` calls the shared
+publishing of the `metodo` repository: it refuses protected files, deleted
+backend tests, a changed `versionCode` and dependency changes in
+`frontend/package.json`, runs `scripts/controlla.sh` on the merge, deploys with
+`deploy.yml` (Google Play off), checks the live site and API, and reverts if
+they are not well (`ADR-171`, `ADR-174`).
+
+After a revert, the old commits are already part of `main`'s history: start a
+new branch from `main`, revert the revert commit, fix, publish again.
 
 ## Runs
 

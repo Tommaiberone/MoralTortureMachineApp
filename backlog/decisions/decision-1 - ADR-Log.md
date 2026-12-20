@@ -6949,3 +6949,26 @@ Consequences: the API and the daily sweep can delete objects under `og/profiles/
   former roadmap file is retained only as a migration notice.
 - AWS pricing and Free Tier eligibility are implementation inputs that must be
   revalidated, not static assumptions copied from this audit.
+
+### ADR-174 — Shared rules and shared publishing with the other projects (user request 2026-12-20)
+
+Context: five projects built with Claude (this one, HumanChess, job-radar,
+Manovra, the factory) each carried a hand-copied weekly publishing workflow,
+run log rules and board rules, with three different markers, different
+outcome names and conflicting rules on pushing and on Terraform.
+
+Options: keep five copies; one shared document only; shared rules plus one
+reusable workflow.
+
+Choice: the `metodo` repository holds `REGOLE-COMUNI.md`, copied here and
+imported by `CLAUDE.md`, and the reusable `pubblica.yml`, called by
+`.github/workflows/pubblicazione-automatica.yml` (which replaces
+`routine-publish.yml`). The marker becomes `[pubblica]`; the checks of a
+weekly run are `scripts/controlla.sh`, the same command as before a commit.
+This repository's specific refusals (`versionCode`, `frontend/package.json`
+dependencies, backend tests) stay, as inputs of the call.
+
+Consequences: a change to the shared rules is made once and copied with
+`strumenti/sincronizza.sh`; `REGOLE-COMUNI.md` and `scripts/controlla.*` are
+protected like `CLAUDE.md`. The repository being public, the shared rules carry
+no private link or name; the board link stays in the routine prompt.

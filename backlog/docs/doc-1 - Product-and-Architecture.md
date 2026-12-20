@@ -1181,12 +1181,15 @@ dev table, or `/dev` SSM hierarchy.
   branch (public, totals only, via `scripts/weekly_growth_snapshot.py`, with
   the keyless read-only role in `backend/terraform/github_oidc.tf`, `ADR-172`);
   the
-  cloud routine reads them, works on a `routine/weekly-*` branch and marks a
-  finished commit `[publish]`; `routine-publish.yml` tests the merge, refuses
-  what needs the user (`versionCode`, Terraform, workflows, dependencies, agent
-  rules), deploys and reverts if the live site is not well. The routine's own
-  rules and run log are in `doc-3`. Every module in `backend/tests` runs both
-  there and in `deploy.yml`, with AWS pointed at an unreachable endpoint.
+  cloud routine reads them, works on a `routine/*` branch and marks a
+  finished commit `[pubblica]`; `pubblicazione-automatica.yml`, which calls the
+  shared publishing of the `metodo` repository (`ADR-174`), tests the merge,
+  refuses what needs the user (`versionCode`, Terraform, workflows,
+  dependencies, agent rules), runs `scripts/controlla.sh`, deploys and reverts
+  if the live site is not well. The routine's own rules and run log are in
+  `doc-3`, the shared ones in `REGOLE-COMUNI.md`. Every module in
+  `backend/tests` runs both there and in `deploy.yml`, with AWS pointed at an
+  unreachable endpoint.
 - PageSpeed is measured for home plus every configured bilingual discovery
   landing, with mobile/desktop results named by route. The audited URLs carry
   `mtm_audit=1`, which makes `trackEvent` send nothing, so the report no longer
@@ -1421,12 +1424,16 @@ Task state, priority, dependencies, acceptance criteria, open questions, and
 future work are maintained with the Backlog.md CLI. `ROADMAP_SOCIAL_GROWTH.md`
 is a migration pointer only and must not be used as a second mutable task list.
 
+The single check is `scripts/controlla.sh`: the same command runs before every
+commit and in the automatic publishing of weekly runs (`ADR-174`).
+
 `.claude/commands/routine-serale.md` (`TASK-108`) is a project slash command
 (`/routine-serale`, or the trigger phrase "Vai con la routine serale") that
 works through the `To Do` column autonomously, triaging each task as safe to
-implement unattended versus needing the user, and always stops for one
-explicit confirmation before the final commit/push/SNS-recap step - see
-ADR-043 for the full protocol and why deploy stays gated.
+implement unattended versus needing the user. Since the standing commit and
+push authorization of 2026-08-02 (`CLAUDE.md`) it pushes without asking, and
+stops for an explicit confirmation only when the push would raise
+`versionCode` (ADR-017); ADR-043 records the original, stricter protocol.
 
 `.claude/commands/seo-analytics-status.md` (`TASK-195`) is a read-only
 project skill (`/seo-analytics-status`) that reports the real state of

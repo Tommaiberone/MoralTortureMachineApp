@@ -1,7 +1,12 @@
 # Moral Torture Machine — Repository Instructions
 
+@REGOLE-COMUNI.md
+
 This file is the authoritative instruction source for AI coding agents working
-in this repository. `AGENTS.md` intentionally points here.
+in this repository. `AGENTS.md` intentionally points here. `REGOLE-COMUNI.md`
+holds the rules shared by every project (sessions with the user, weekly runs,
+automatic publishing); this file adds what is specific to this repository and
+wins where the two differ.
 
 ## Product direction
 
@@ -24,7 +29,8 @@ during initial validation. Social comparison and invitation loops come first.
 | Product and architecture constraints | `backlog/docs/doc-1` via `backlog doc view doc-1` |
 | Growth strategy, metrics, validation gates | `backlog/docs/doc-2` via `backlog doc view doc-2` |
 | Architecture and product decisions | `backlog/decisions/decision-1` |
-| Operational commands, security and workflow rules | This file (`CLAUDE.md`) |
+| Operational commands, security and workflow rules | This file (`CLAUDE.md`) and `REGOLE-COMUNI.md` |
+| Weekly run log, areas and how its numbers are read | `backlog/docs/doc-3` |
 
 `ROADMAP_SOCIAL_GROWTH.md` is only a migration pointer. Never maintain a second
 task checklist there; Backlog.md is the mutable roadmap.
@@ -269,7 +275,6 @@ Growth metric or strategic gate changed        -> backlog/docs/doc-2
   question, and roadmap change.
 - Add or update tests with behavioral changes.
 - Run the narrowest relevant checks first, then the full available suite.
-- Use `apply_patch` for manual file edits.
 - **Reuse and unify over duplicating (2026-08-31, at the user's explicit
   request, TASK-214/ADR-095):** before writing a new UI pattern, string
   constant, or piece of logic, check whether an equivalent already exists
@@ -331,6 +336,13 @@ Growth metric or strategic gate changed        -> backlog/docs/doc-2
   backend change has already been made.
 
 ## Commands
+
+Single check, before every commit and in the automatic publishing (backend
+tests, frontend lint and production build):
+
+```bash
+bash scripts/controlla.sh
+```
 
 Backlog:
 

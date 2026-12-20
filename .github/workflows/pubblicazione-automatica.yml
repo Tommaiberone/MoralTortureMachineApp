@@ -1,0 +1,47 @@
+# Publishes the weekly routine's finished work without a person (REGOLE-COMUNI.md, «Pubblicazione automatica»;
+# ADR-171, ADR-174). All the logic is in the metodo repository; only what is specific to this app is here.
+name: pubblicazione automatica
+
+on:
+  push:
+    branches: ['routine/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pubblicazione automatica
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    uses: Tommaiberone/metodo/.github/workflows/pubblica.yml@v1
+    permissions:
+      contents: write
+      actions: write
+    with:
+      # infrastructure, backend dependencies, the lockfile and the weekly export need a person
+      protetti: '(^|/)terraform/|(^|/)requirements[^/]*\.txt$|^frontend/pnpm-lock\.yaml$|^scripts/weekly_growth_snapshot\.py$'
+      prove: backend/tests
+      solo-documenti: '^(backlog/|docs/)'
+      rifiuti-extra: |
+        # An unreadable value must refuse too, never compare as "unchanged".
+        same() { [ -n "$2" ] && [ "$2" = "$3" ] || refuse "$1"; }
+        code() { git show "$1:frontend/android/app/build.gradle" | sed -nE 's/^ *versionCode +([0-9]+).*/\1/p'; }
+        same "versionCode changed or unreadable: an Android release needs the user (ADR-017)." "$(code "$BASE")" "$(code HEAD)"
+        deps() { git show "$1:frontend/package.json" | jq -S 'del(.version)'; }
+        same "frontend/package.json changed beyond the version, or is unreadable." "$(deps "$BASE")" "$(deps HEAD)"
+      python: '3.11'
+      pnpm: '8'
+      node: '22'
+      controlla: bash scripts/controlla.sh
+      workflow-pubblicazione: deploy.yml
+      parametri-pubblicazione: -f publish_to_play_store=false
+      messaggio-unione: weekly routine, checks passed
+      controllo-dal-vivo: |
+        SITO=https://moraltorturemachine.com
+        API=$(grep -oP '^VITE_API_URL=\K.*' frontend/.env.prod | tr -d '\r')
+        ASSET=$(get "$SITO/" | grep -oE 'assets/index-[^"]+\.js' | head -1)
+        trova "$SITO/$ASSET" "$(jq -r .version frontend/package.json)"
+        get "$SITO/locales/en.json" | jq -e . > /dev/null
+        get "$API/health" | jq -e '.status == "healthy" or .status == "degraded"' > /dev/null
