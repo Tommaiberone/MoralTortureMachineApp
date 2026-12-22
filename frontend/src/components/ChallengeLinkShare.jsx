@@ -20,8 +20,15 @@ const canUseNativeShare = () => isNativePlatform() || Boolean(navigator.share);
  * fallback and for desktop. Every outbound link is tagged per channel
  * (TASK-33) so arrivals can be attributed. `share_clicked` fires only for a
  * share that was not abandoned (TASK-384).
+ *
+ * TASK-400: the Party Room lobby sends its invite from here too, with its own
+ * words (`labels`, a locale section with url_label and send_button) and its
+ * own `eventName`: a room invite counted as `share_clicked` would inflate the
+ * Duel funnel.
  */
-const ChallengeLinkShare = ({ url, shareText, campaign, objectType, variant }) => {
+const ChallengeLinkShare = ({
+  url, shareText, campaign, objectType, variant, eventName = 'share_clicked', labels = 'linkShare',
+}) => {
   const { t } = useTranslation();
   const [status, setStatus] = useState('');
   const trackingProps = { object_type: objectType, ...(variant ? { variant } : {}) };
@@ -31,19 +38,19 @@ const ChallengeLinkShare = ({ url, shareText, campaign, objectType, variant }) =
     setStatus('');
     const method = await shareMessage({ text: shareText, url: tagged('native_share') });
     if (method === 'native_share_cancelled') {
-      trackEvent('share_sheet_dismissed', { surface: 'share_clicked', ...trackingProps });
+      trackEvent('share_sheet_dismissed', { surface: eventName, ...trackingProps });
       return;
     }
     if (method === 'failed') {
-      trackEvent('share_failed', { surface: 'share_clicked', ...trackingProps });
+      trackEvent('share_failed', { surface: eventName, ...trackingProps });
       return;
     }
-    trackEvent('share_clicked', { channel: method, ...trackingProps });
+    trackEvent(eventName,{ channel: method, ...trackingProps });
     if (method === 'copy_link') setStatus(t('linkShare.copied'));
   };
 
   const handleWhatsApp = () => {
-    trackEvent('share_clicked', { channel: 'whatsapp', ...trackingProps });
+    trackEvent(eventName,{ channel: 'whatsapp', ...trackingProps });
     const message = `${shareText}\n\n${tagged('whatsapp')}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`);
   };
@@ -51,7 +58,7 @@ const ChallengeLinkShare = ({ url, shareText, campaign, objectType, variant }) =
   const handleCopy = async () => {
     const copied = await copyToClipboard(`${shareText}\n\n${tagged('copy_link')}`);
     if (!copied) return;
-    trackEvent('share_clicked', { channel: 'copy_link', ...trackingProps });
+    trackEvent(eventName,{ channel: 'copy_link', ...trackingProps });
     setStatus(t('linkShare.copied'));
   };
 
@@ -62,12 +69,12 @@ const ChallengeLinkShare = ({ url, shareText, campaign, objectType, variant }) =
         type="text"
         readOnly
         value={url}
-        aria-label={t('linkShare.url_label')}
+        aria-label={t(`${labels}.url_label`)}
         onFocus={(event) => event.target.select()}
       />
       {canUseNativeShare() && (
         <button type="button" className="btn-primary link-share-primary" onClick={handleNativeShare}>
-          {t('linkShare.send_button')}
+          {t(`${labels}.send_button`)}
         </button>
       )}
       <div className="link-share-buttons">

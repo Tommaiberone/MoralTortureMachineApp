@@ -240,6 +240,8 @@ DAILY_MORAL_CRIME_ANALYTICS_STAGES = (
 # PARTY_ROOM_HOST_ACTION_EVENTS below) so the funnel reflects "how far did a
 # person get", not "who happened to be the host". party_room_entered fires
 # for the host and every joiner alike once they are in the room.
+# party_invite_sent (TASK-400) sits with the separate counts too: anyone in the
+# lobby can send it, but most people never need to, so it is not a stage.
 PARTY_ROOM_ANALYTICS_STAGES = (
     ("entered", "party_room_entered"),
     ("voted", "party_room_vote_submitted"),
@@ -250,6 +252,7 @@ PARTY_ROOM_HOST_ACTION_EVENTS = (
     ("started", "party_room_started_ui"),
     ("advanced", "party_room_advanced_ui"),
     ("rematchCreated", "party_room_rematch_created"),
+    ("inviteSent", "party_invite_sent"),
 )
 
 # TASK-215: the Duel loop inherently spans two people (creator, invitee), so

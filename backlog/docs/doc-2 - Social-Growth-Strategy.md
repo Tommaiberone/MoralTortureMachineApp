@@ -169,8 +169,9 @@ From 2026-12-18 the weekly routine does these on its own with fresh totals
    then decide on Spread the guilt (9 completed shares, 65 dismissed).
    Success signal for the group link: guests beyond the first per link
    (dashboard, Moral Duel tab) and Duel-referred share of new players.
-2. A button that sends the Party Room invitation (`TASK-400`), then let
-   latecomers in (`TASK-401`). In the 30 days to 2026-12-18, 19 of 34 rooms
+2. Let latecomers into a Party Room (`TASK-401`). The button that sends the
+   invitation is on the web since 2026-12-22 (`TASK-400`): from 2027-01-05
+   compare the share of rooms with a guest with 15 of 34. In the 30 days to 2026-12-18, 19 of 34 rooms
    never got a guest, but 14 of the 15 that did were played, with groups of up
    to 8 people. It is the mode where one person brings the most others.
 3. Confirm that Android users run 1.15.0, released on 2026-12-18 with the

@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import QRCode from 'qrcode';
 
+import ChallengeLinkShare from '../components/ChallengeLinkShare';
 import { getApiHeaders } from '../utils/session';
 import { trackEvent } from '../utils/analytics';
 import { sharePartyRecapCard } from '../utils/shareCard';
@@ -370,6 +371,17 @@ const PartyRoomScreen = () => {
         <p className="party-room-code">{roomCode}</p>
         {qrDataUrl && <img className="party-room-qr" src={qrDataUrl} alt={t('party.qrAlt')} />}
         <p className="screen-subtitle">{t('party.shareHint')}</p>
+        {/* TASK-400: the code and the QR only reach people in the same place. */}
+        <div className="party-invite">
+          <ChallengeLinkShare
+            url={shareUrlFor(`/party/${roomCode}`)}
+            shareText={t('party.invite.share_text')}
+            campaign="party_invite"
+            objectType="party_room"
+            eventName="party_invite_sent"
+            labels="party.invite"
+          />
+        </div>
 
         <ul className="party-participant-list">
           {room.participants.map((participant, index) => (

@@ -6972,3 +6972,15 @@ Consequences: a change to the shared rules is made once and copied with
 `strumenti/sincronizza.sh`; `REGOLE-COMUNI.md` and `scripts/controlla.*` are
 protected like `CLAUDE.md`. The repository being public, the shared rules carry
 no private link or name; the board link stays in the routine prompt.
+
+### ADR-176 — The Party Room invite is its own event, not a Duel share (`TASK-400`, 2026-12-22)
+
+Context: the lobby needed a button that sends the room link, and `ChallengeLinkShare` already does that for Duels. That component counted
+every share as `share_clicked`, which the result-to-share rate and the Duel funnel read as a Duel share.
+
+Options: a second component (rejected: `TASK-385` had just merged three copies); the same event with another `object_type` (rejected: the
+rates count the event name, and the weekly export cannot be changed by a weekly run); the same component with an event of its own (chosen).
+
+Decision: `ChallengeLinkShare` takes `eventName` and `labels`; the lobby uses `party_invite_sent`, shown next to the room's separate counts.
+
+Consequences: Duel rates stay comparable with the past. The weekly export does not list the new event yet: only the dashboard shows it.

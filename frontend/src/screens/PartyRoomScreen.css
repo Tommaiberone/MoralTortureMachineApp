@@ -68,6 +68,12 @@
   padding: 8px;
 }
 
+.party-invite {
+  width: 90%;
+  max-width: 420px;
+  margin: 10px 0;
+}
+
 .party-participant-list,
 .party-results-list {
   list-style: none;

@@ -1193,6 +1193,8 @@ class AnalyticsOverviewTests(unittest.TestCase):
              "actionType": "party_room_create_clicked", "platform": "web", "properties": "{}"},
             {"eventId": str(uuid.uuid4()), "anonymousUserId": host_id, "occurredAt": now_ms - 5000,
              "actionType": "party_room_entered", "platform": "web", "properties": "{}"},
+            {"eventId": str(uuid.uuid4()), "anonymousUserId": host_id, "occurredAt": now_ms - 4800,
+             "actionType": "party_invite_sent", "platform": "web", "properties": '{"channel": "whatsapp"}'},
             {"eventId": str(uuid.uuid4()), "anonymousUserId": joiner_id, "occurredAt": now_ms - 4500,
              "actionType": "party_room_entered", "platform": "web", "properties": "{}"},
             {"eventId": str(uuid.uuid4()), "anonymousUserId": host_id, "occurredAt": now_ms - 4000,
@@ -1224,6 +1226,7 @@ class AnalyticsOverviewTests(unittest.TestCase):
         ])
         self.assertEqual(party_room["hostActions"], {
             "createClicked": 1, "started": 1, "advanced": 1, "rematchCreated": 0,
+            "inviteSent": 1,
         })
 
     def test_a_push_the_server_sent_is_not_the_person_being_active(self):
