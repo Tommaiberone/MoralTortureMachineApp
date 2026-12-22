@@ -202,6 +202,7 @@
     "partyHostAction_started": "Games started",
     "partyHostAction_advanced": "Rounds advanced",
     "partyHostAction_rematchCreated": "Rematches created",
+    "partyHostAction_inviteSent": "Invites sent (by anyone in the lobby)",
     "duelTitle": "Moral Duel",
     "duelDescription": "The Duel invite loop, from creating a challenge to viewing the comparison.",
     "duelEventScope": "Funnel counts respect the selected period and platform filter; each stage counts unique identities across both sides of the invite.",
@@ -486,7 +487,12 @@
     "backToPartyHome": "Back to Party Room",
     "lobbyTitle": "[ LOBBY ]",
     "qrAlt": "QR code to join this room",
-    "shareHint": "Share this code or QR to invite others.",
+    "shareHint": "In the same place, show the code or QR. Anywhere else, send the link.",
+    "invite": {
+      "url_label": "Link to this room",
+      "send_button": "Invite friends",
+      "share_text": "My room on Moral Torture Machine is open right now. Get in before we start:"
+    },
     "hostBadge": "host",
     "startButton": "Start",
     "starting": "Starting...",

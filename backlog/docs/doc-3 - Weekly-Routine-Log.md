@@ -62,3 +62,4 @@ new branch from `main`, revert the revert commit, fix, publish again.
 | Date | Area | Task | Attempt | Outcome | Notes |
 |---|---|---|---|---|---|
 | 2026-12-16 | sharing | TASK-388 | 1 | interrupted | Stopped by the weekly usage limit; nothing was pushed, so the work restarts from zero. |
+| 2026-12-22 | sharing | TASK-400 | 1 | done | Run asked for by the user, a day early. Same area as the last run, which had published nothing; first card on the board. Hypothesis: rooms stay empty because the lobby only had a code and a QR. Measure: rooms with a guest, 15 of 34 before. Totals from 2026-12-18: no decision on numbers. No live browser check. |
