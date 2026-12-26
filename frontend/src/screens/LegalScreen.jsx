@@ -1,7 +1,7 @@
 const pages = {
   privacy: {
     title: 'Privacy notice',
-    updated: 'Last updated: 10 August 2026',
+    updated: 'Last updated: 26 December 2026',
     intro: 'This notice explains how Moral Torture Machine handles data when you use the website or Android app. It is written for the current English-only product experience.',
     sections: [
       {
@@ -45,7 +45,7 @@ const pages = {
             <li>Party Rooms and participants: <strong>6 hours</strong>.</li>
             <li>Operational error alerts: <strong>30 days</strong>; CloudWatch/API diagnostic logs: <strong>7 days</strong>.</li>
             <li>Groq AI inference request data: <strong>up to 30 days</strong> under Groq&apos;s published reliability/abuse retention, unless Zero Data Retention is enabled for the provider account.</li>
-            <li>Payments and purchases: the current app does not process payments, receipts, or entitlements. A retention/legal-obligation policy must be defined before introducing them.</li>
+            <li>Payments and purchases: the current app does not process payments, receipts, or entitlements. The website links to a Ko-fi page where you can leave a voluntary tip; the payment happens there, under the terms of Ko-fi and PayPal, and nothing about it reaches this service. A retention/legal-obligation policy must be defined before introducing them.</li>
           </ul>
         ),
       },

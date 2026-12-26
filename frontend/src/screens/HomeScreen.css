@@ -241,3 +241,12 @@
     font-size: 12px;
   }
 }
+
+/* TASK-405: website only, deliberately quieter than every game button. */
+.home-support-link {
+  display: inline-block;
+  padding: 12px;
+  color: inherit;
+  font-size: 14px;
+  opacity: 0.75;
+}

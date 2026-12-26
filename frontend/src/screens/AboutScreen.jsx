@@ -3,6 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { combineSchemas, getArticleSchema, getFAQSchema, getBreadcrumbSchema } from '../utils/structuredData';
+import { canShowSupport } from '../utils/support';
 import './AboutScreen.css';
 
 const AboutScreen = () => {
@@ -168,6 +169,12 @@ const AboutScreen = () => {
             and deletion controls. Read the <a href="/privacy">Privacy notice</a> for the exact data scope,
             retention, and sharing rules.
           </p>
+          {canShowSupport() && (
+            <p>
+              One person makes it in their spare time. If you enjoyed being judged, you can{' '}
+              <a href="/coffee">buy them a coffee</a>.
+            </p>
+          )}
         </section>
 
         <section className="about-section cta-section">

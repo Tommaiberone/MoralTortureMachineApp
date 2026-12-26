@@ -27,6 +27,7 @@ const PartyRoomHomeScreen = lazy(() => import('./screens/PartyRoomHomeScreen'));
 const PartyRoomScreen = lazy(() => import('./screens/PartyRoomScreen'));
 const BookChapterEntryScreen = lazy(() => import('./screens/BookChapterEntryScreen'));
 const DailyMoralCrimeScreen = lazy(() => import('./screens/DailyMoralCrimeScreen'));
+const SupportScreen = lazy(() => import('./screens/SupportScreen'));
 const NotFoundScreen = lazy(() => import('./screens/NotFoundScreen'));
 
 import './styles/shared.css';
@@ -85,6 +86,7 @@ const App = () => {
             <Route path="/party/:roomCode" element={<PartyRoomScreen />} />
             <Route path="/book/:slug" element={<BookChapterEntryScreen />} />
             <Route path="/daily" element={<DailyMoralCrimeScreen />} />
+            <Route path="/coffee" element={<SupportScreen />} />
             <Route path="*" element={<NotFoundScreen />} />
           </Routes>
           <AnalyticsConsent />

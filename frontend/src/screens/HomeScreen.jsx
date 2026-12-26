@@ -10,6 +10,7 @@ import { trackEvent } from '../utils/analytics';
 import { navigateToMode } from '../utils/startMode';
 import { getAnonymousUserId } from '../utils/session';
 import { getExperimentVariant } from '../utils/experiments';
+import { canShowSupport } from '../utils/support';
 import './HomeScreen.css';
 
 // TASK-220: "hook" is the current dark/dramatic baseline copy; "direct"
@@ -132,6 +133,7 @@ const HomeScreen = () => {
         <p className="home-warning">
           {t('home.warning_footer')}
         </p>
+        {canShowSupport() && <Link className="home-support-link" to="/coffee">{t('support.link')}</Link>}
 
         {/* TASK-296: floating, dismissible teaser for the physical gamebook -
             reuses the same waitlist widget as ResultsScreen's end-of-mode

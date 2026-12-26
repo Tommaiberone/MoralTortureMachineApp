@@ -6955,6 +6955,19 @@ Duel, and a rematch asked by the creator still need an account. Links made there
 Consequences: the share of guests who relaunch is not comparable with any reading before 2026-12-26, "1 of 54" in `ADR-168` included. No new
 table, index or cost. Compatible with the Android app already distributed. To take it back: raise the login error for every anonymous caller.
 
+### ADR-177 — Tips through Ko-fi, on the website only (`TASK-405`, user request 2026-12-26)
+
+Context: the user wanted a "buy me a coffee" page on all his sites, first with Lemon Squeezy.
+
+Options: Lemon Squeezy (rejected: its rules prohibit donations where no product exists, and the same store serves another project); a paid
+product there (possible later, needs a product); Ko-fi (chosen by the user: no platform fee on one-off tips).
+
+Decision: `/coffee` explains the tip and links to Ko-fi in a new tab. Nothing is loaded from Ko-fi, so the consent and the privacy notice
+do not change beyond one sentence. The packaged app shows neither the page nor its links (`utils/support.js`), because Google Play does
+not allow leading people to a payment outside its billing. A tip unlocks nothing, so there are no entitlements to store.
+
+Consequences: free. Any new link to the page must go through `canShowSupport()`.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,

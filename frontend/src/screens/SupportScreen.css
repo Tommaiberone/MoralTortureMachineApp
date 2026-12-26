@@ -1,0 +1,23 @@
+/* TASK-405: only what shared.css does not already give. */
+.support-card p {
+  line-height: 1.6;
+  text-align: left;
+}
+
+.support-link {
+  display: block;
+  box-sizing: border-box;
+  margin: 24px 0 16px;
+  color: var(--text-highlight);
+  text-align: center;
+  text-decoration: none;
+}
+
+.support-note {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.support-card > a:last-child {
+  color: inherit;
+}

@@ -546,5 +546,15 @@
     "whatsapp": "WhatsApp",
     "copy_link": "Copy link",
     "copied": "Link copied. Paste it to someone who deserves it."
+  },
+  "support": {
+    "link": "Buy me a coffee",
+    "seo_title": "Buy me a coffee",
+    "seo_description": "Moral Torture Machine is free. If you enjoyed being judged, you can buy its author a coffee.",
+    "title": "[ BUY ME A COFFEE ]",
+    "intro": "Moral Torture Machine is free: no ads, no paywall, no verdict for sale. One person makes it in their spare time.",
+    "tip": "If you enjoyed being judged, you can say thanks with a coffee. It is a tip: it will not improve your archetype, and everything stays free if you walk away.",
+    "button": "Buy me a coffee on Ko-fi",
+    "payment_note": "The payment happens on Ko-fi, through PayPal. This site never sees your name or your card."
   }
 }
