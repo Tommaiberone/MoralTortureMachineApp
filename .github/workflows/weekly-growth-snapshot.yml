@@ -1,11 +1,12 @@
 # Totals for the weekly cloud routine, which has no AWS access (TASK-396).
-# Runs a few hours before it and commits one JSON file to the growth-data
-# branch. The repository is public: the script writes totals only.
+# Runs early the same day, because GitHub can start a scheduled job hours late
+# (5 h 23 min on 2026-12-23, after the routine had already read old numbers), and
+# commits one JSON file to the growth-data branch. The repository is public: the script writes totals only.
 name: Weekly Growth Snapshot
 
 on:
   schedule:
-    - cron: '17 15 * * 3'
+    - cron: '17 3 * * 3'
   workflow_dispatch:
 
 permissions:

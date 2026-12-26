@@ -36,7 +36,9 @@ this week's totals; `snapshots/` keeps the earlier weeks. Read `readingNotes`
 first. If the file is missing or older than two days, say so in one line,
 decide nothing on numbers (no A/B conclusion, no removal) and choose the work
 from the "Next steps" in `doc-2`. The export works since 2026-12-18
-(`ADR-172`).
+(`ADR-172`). It runs on Wednesdays at 03:17 UTC: until 2026-12-26 it was
+scheduled at 15:17, GitHub started it at 20:40 on 2026-12-23, and the routine
+of 20:04 found last week's numbers.
 
 Use the numbers to choose the work and to judge the last change. Close an A/B
 test only with `abs(zAgainstMostSeen) >= 1.96` and `enoughPeople` on both sides,
