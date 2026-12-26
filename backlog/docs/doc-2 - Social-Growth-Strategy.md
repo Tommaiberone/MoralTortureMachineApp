@@ -162,6 +162,10 @@ Done on the web on 2026-12-18 (`ADR-170`): a Duel link works for a whole
 group (`TASK-391`; 35 of 97 guests had found it already taken), and our own
 weekly PageSpeed report no longer counts as visitors (`TASK-392`).
 
+Done on 2026-12-26 (`ADR-176`): a guest's first challenge of their own needs no
+account, and links made from the comparison screen are counted at last. Compare
+from 2027-01-13 (`TASK-403`).
+
 From 2026-12-18 the weekly routine does these on its own with fresh totals
 (`ADR-171`, rules in `doc-3`); only Android releases wait for the user.
 

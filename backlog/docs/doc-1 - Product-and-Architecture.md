@@ -268,9 +268,9 @@ dev table, or `/dev` SSM hierarchy.
   `POST .../revoke`) only requires the base `X-Anonymous-User-Id` identity for
   a caller's *first* Duel interaction; `require_authenticated_for_repeat_duel`
   (`TASK-136`) additionally requires a Cognito bearer token from the second
-  one on for `create_challenge`/`join_challenge`, and unconditionally for
-  `rematch_challenge` (a rematch only exists after completing a first one, so
-  it is always a repeat). "First interaction" is detected by
+  one on for `create_challenge`/`join_challenge`, and for `rematch_challenge`,
+  except for a guest whose only Duel is the one just finished: they get one
+  link of their own without an account (`TASK-403`, `ADR-176`). "First interaction" is detected by
   `_has_prior_profile`, a bounded `Limit=5` query against the existing
   `moral_profiles` `OwnerIndex` GSI (no new table/index, no Scan) checking
   whether the caller already owns a profile besides the one just used for the

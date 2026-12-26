@@ -1027,6 +1027,14 @@ def _group_duel_token(root_token: str, anonymous_user_id: str) -> str:
     return b64urlencode(digest[:16])
 
 
+def _guest_own_duel_token(token: str, anonymous_user_id: str) -> str:
+    """TASK-403: token of the one challenge a guest can start without an
+    account. Derived like _group_duel_token, so tapping twice, or coming back
+    later, finds the same link instead of creating another. The prefix keeps
+    it apart from that guest's sibling challenge under the same link."""
+    return _group_duel_token(token, f"own:{anonymous_user_id}")
+
+
 def _group_duel_root(challenge: dict[str, Any]) -> dict[str, Any] | None:
     """The challenge whose link started the group (itself, unless it is a
     sibling). None once the original has been deleted."""
@@ -3589,9 +3597,9 @@ def _notify_duel_rematch(
 async def rematch_challenge(token: str, request: Request):
     """Create a new challenge attributed to a completed one (TASK-39 AC2).
     Whichever participant calls this becomes the new challenge's creator.
-    TASK-136: a rematch is by definition a repeat Duel interaction (it only
-    exists after completing a full first challenge), so it always requires
-    authentication - no profile-count check needed, unlike create/join."""
+    TASK-136: a rematch is a repeat Duel interaction, so it requires an
+    account. TASK-403/ADR-176: except for a guest who has only ever played
+    this one Duel, who can send one link of their own without it."""
     anonymous_user_id = require_anonymous_user_id(request)
     challenge = get_challenge_or_404(token)
     if challenge["status"] != "completed":
@@ -3607,10 +3615,22 @@ async def rematch_challenge(token: str, request: Request):
     # caller genuinely was a participant: a 409/403 on the resource itself
     # is more useful feedback than a login prompt for a request that would
     # have failed anyway.
-    if get_optional_user(request) is None:
-        _raise_login_required(request)
+    if get_optional_user(request) is not None:
+        new_token = generate_public_token()
+    else:
+        if participant.get("role") != "invitee" or _has_prior_profile(
+            anonymous_user_id, exclude_public_id=participant["profilePublicId"],
+        ):
+            _raise_login_required(request)
+        new_token = _guest_own_duel_token(token, anonymous_user_id)
+        existing = challenges_table.get_item(Key={"challengeToken": new_token}).get("Item")
+        if existing:
+            # Asking again finds the same link; once it is over, the next one
+            # needs an account.
+            if existing["status"] == "revoked" or int(time.time()) > int(existing.get("expirationTime") or 0):
+                _raise_login_required(request)
+            return {"challengeToken": new_token, "status": existing["status"]}
 
-    new_token = generate_public_token()
     now = int(time.time() * 1000)
     expires_at = int(time.time()) + CHALLENGE_TTL_SECONDS
     challenges_table.put_item(Item={

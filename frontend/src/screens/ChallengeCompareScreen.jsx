@@ -99,8 +99,8 @@ const ChallengeCompareScreen = () => {
         headers,
       });
       if (response.status === 401) {
-        // TASK-136: a rematch is always a repeat Duel interaction, so it
-        // always requires an account.
+        // TASK-136: a rematch is a repeat Duel interaction, so it requires
+        // an account, except for a guest's first link of their own (TASK-403).
         trackEvent('auth_prompt_shown', { surface: 'challenge_rematch', challenge_token: token, variant: authPromptVariant });
         setRematchLoginRequired(true);
         return;
@@ -108,6 +108,9 @@ const ChallengeCompareScreen = () => {
       if (!response.ok) throw new Error(`rematch failed: ${response.status}`);
       const data = await response.json();
       trackEvent('challenge_rematch_clicked', { challenge_token: token });
+      // TASK-403: "guests who made their own link" counts this event; without
+      // it every link made from here was invisible.
+      trackEvent('challenge_share_ready', { object_type: 'rematch' });
       setRematchToken(data.challengeToken);
     } catch (rematchError) {
       console.error('Error creating rematch:', rematchError);

@@ -891,16 +891,84 @@ class RematchChallengeTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "open")
 
-    def test_rematch_requires_login_even_for_a_valid_participant(self):
-        """TASK-136: a rematch is always a repeat Duel interaction, so it
-        always requires an account, even though this same participant/
-        challenge state would otherwise be allowed."""
+    def _guest_rematch(self, request, own_challenge=None, profiles=("profile-guest",)):
+        """Rematch asked by "anon-guest", who finished "tok" as the guest.
+        Returns the result (or the HTTPException) and the two Duel tables."""
+        finished = {"challengeToken": "tok", "status": "completed", "dilemmaBaseIds": ["d1"], "language": "en"}
+        challenges_table = Mock()
+        challenges_table.get_item.side_effect = lambda Key: (
+            {"Item": finished} if Key["challengeToken"] == "tok" else {"Item": own_challenge} if own_challenge else {}
+        )
+        participants_table = Mock()
+        participants_table.get_item.side_effect = lambda Key: {"Item": {
+            "role": Key["role"],
+            "anonymousUserId": "anon-creator" if Key["role"] == "creator" else "anon-guest",
+            "profilePublicId": "profile-creator" if Key["role"] == "creator" else "profile-guest",
+        }}
+        profiles_table = Mock()
+        profiles_table.query.return_value = {"Items": [{"publicId": public_id} for public_id in profiles]}
+        with (
+            patch.object(backend_module, "challenges_table", challenges_table),
+            patch.object(backend_module, "challenge_participants_table", participants_table),
+            patch.object(backend_module, "moral_profiles_table", profiles_table),
+            patch.object(backend_module, "_notify_duel_rematch"),
+        ):
+            try:
+                result = asyncio.run(rematch_challenge("tok", request))
+            except HTTPException as error:
+                result = error
+        return result, challenges_table, participants_table
+
+    def test_a_first_time_guest_can_send_their_own_link_without_an_account(self):
+        """TASK-403: the loop stopped at the login prompt on this step."""
+        request = request_with_headers({"X-Anonymous-User-Id": "anon-guest"})
+        result, challenges_table, participants_table = self._guest_rematch(request)
+
+        self.assertEqual(result["status"], "open")
+        created = challenges_table.put_item.call_args.kwargs["Item"]
+        self.assertEqual(created["challengeToken"], result["challengeToken"])
+        self.assertEqual(created["creatorProfileId"], "profile-guest")
+        self.assertEqual(participants_table.put_item.call_args.kwargs["Item"]["anonymousUserId"], "anon-guest")
+        # Neither guessable from the link nor the guest's sibling under it.
+        self.assertNotIn(result["challengeToken"], ("tok", backend_module._group_duel_token("tok", "anon-guest")))
+
+    def test_asking_again_returns_the_same_link_and_writes_nothing(self):
+        request = request_with_headers({"X-Anonymous-User-Id": "anon-guest"})
+        first, _, _ = self._guest_rematch(request)
+        again, challenges_table, participants_table = self._guest_rematch(request, own_challenge={
+            "challengeToken": first["challengeToken"], "status": "completed", "expirationTime": int(time.time()) + 60,
+        })
+
+        self.assertEqual(again["challengeToken"], first["challengeToken"])
+        challenges_table.put_item.assert_not_called()
+        participants_table.put_item.assert_not_called()
+
+    def test_the_free_link_does_not_come_back_once_it_is_over(self):
+        for over in ({"status": "revoked", "expirationTime": int(time.time()) + 60}, {"status": "open", "expirationTime": 1}):
+            with self.subTest(over):
+                request = request_with_headers({"X-Anonymous-User-Id": "anon-guest"})
+                error, challenges_table, _ = self._guest_rematch(request, own_challenge=over)
+                self.assertEqual(error.status_code, 401)
+                challenges_table.put_item.assert_not_called()
+
+    def test_a_guest_who_already_played_another_duel_needs_an_account(self):
+        request = request_with_headers({"X-Anonymous-User-Id": "anon-guest"})
+        error, challenges_table, _ = self._guest_rematch(request, profiles=("profile-guest", "profile-older"))
+        self.assertEqual(error.status_code, 401)
+        self.assertTrue(request.state.expected_business_error)
+        challenges_table.put_item.assert_not_called()
+
+    def test_rematch_requires_login_for_the_creator(self):
+        """TASK-136: for whoever sent the first link a rematch is a repeat
+        Duel interaction, so it requires an account."""
         challenges_table = Mock()
         challenges_table.get_item.return_value = {"Item": {
             "challengeToken": "tok", "status": "completed", "dilemmaBaseIds": ["d1"], "language": "en",
         }}
         participants_table = Mock()
-        participants_table.get_item.return_value = {"Item": {"anonymousUserId": "anon-1", "profilePublicId": "profile-1"}}
+        participants_table.get_item.return_value = {"Item": {
+            "role": "creator", "anonymousUserId": "anon-1", "profilePublicId": "profile-1",
+        }}
         request = request_with_headers({"X-Anonymous-User-Id": "anon-1"})
         with (
             patch.object(backend_module, "challenges_table", challenges_table),

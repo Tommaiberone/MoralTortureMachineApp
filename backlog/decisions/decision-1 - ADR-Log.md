@@ -6938,6 +6938,23 @@ bucket expires leftovers after 365 days, the same as a profile. Previews already
 
 Consequences: the API and the daily sweep can delete objects under `og/profiles/` and nowhere else. Lifecycle expiry is free.
 
+### ADR-176 — A guest's first own Duel link needs no account; links made from the comparison are now counted (`TASK-403`, user decision 2026-12-26)
+
+Context: in the week to 2026-12-23, the first with the group link (`ADR-170`), 24 of 247 new people came from another player (2 of 215 the
+week before) and 18 of 23 Duel guests finished. The step that would keep it going, a challenge of their own, asked for an account at once
+(`ADR-063`: a rematch always does). The totals said 0 of 18 made one, but they could not see it: a link made from the comparison screen
+sent `challenge_rematch_clicked` and never `challenge_share_ready`, the event behind that measure and the dashboard gate.
+
+Options: keep the account; let guests forward the creator's link; make a guest's first link free.
+
+Decision: the last one, chosen by the user. `POST /challenges/{token}/rematch` accepts a caller without an account when they were the guest
+of that Duel and own no other live profile, the same "first interaction" signal as `ADR-063`. The token is derived from the link and the
+guest's private ID, so there is one free link per guest and asking again returns it. It serves a whole group. A second launch, any other
+Duel, and a rematch asked by the creator still need an account. Links made there now send `challenge_share_ready`.
+
+Consequences: the share of guests who relaunch is not comparable with any reading before 2026-12-26, "1 of 54" in `ADR-168` included. No new
+table, index or cost. Compatible with the Android app already distributed. To take it back: raise the login error for every anonymous caller.
+
 ## Consequences
 
 - Growth is evaluated through attributable challenge completion and retention,
