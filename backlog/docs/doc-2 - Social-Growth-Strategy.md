@@ -179,7 +179,8 @@ From 2026-12-18 the weekly routine does these on its own with fresh totals
 3. Decided on 2026-12-30 (`ADR-181`): Spread the guilt is gone, the Daily opens
    a Party Room first; re-read from 2027-01-13 (`TASK-389`). Before: 27
    and 14 completed shares since 2026-12-09, nobody arrived.
-4. Let latecomers into a Party Room (`TASK-401`). From 2027-01-05 compare the
+4. Done on 2026-12-30 (`ADR-182`): latecomers get into a Party Room
+   (`TASK-401`). From 2027-01-05 compare the
    share of rooms with a guest since the invite button with 16 of 32 in the 30
    days before it (`TASK-400`). It is the mode where one person brings the
    most others: 23 people new to the game were Party guests in 30 days.

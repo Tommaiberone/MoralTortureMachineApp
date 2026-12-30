@@ -14,6 +14,11 @@ const API_URL = import.meta.env.VITE_API_URL;
 // this screen (title, subtitle, tabs, form) stays the same for both arms.
 const PARTY_CREATE_COPY_VARIANTS = ['baseline', 'dramatic'];
 
+// TASK-401: same rules as PARTY_ROOM_CODE_ALPHABET/_LENGTH in
+// backend_fastapi.py. Codes never contain 0, O, 1, I or L.
+const ROOM_CODE_LENGTH = 6;
+const IMPOSSIBLE_CODE_CHARACTER = /[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/;
+
 const PartyRoomHomeScreen = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -28,6 +33,7 @@ const PartyRoomHomeScreen = () => {
   const [joinCode, setJoinCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [codeRejection, setCodeRejection] = useState('');
   const partyCreateCopyVariant = getExperimentVariant('party_create_copy', PARTY_CREATE_COPY_VARIANTS, getAnonymousUserId());
   const viewTracked = useRef(false);
 
@@ -64,11 +70,46 @@ const PartyRoomHomeScreen = () => {
     }
   };
 
-  const handleJoin = (event) => {
+  const hasImpossibleCharacter = IMPOSSIBLE_CODE_CHARACTER.test(joinCode);
+  const codeError = hasImpossibleCharacter ? t('party.codeImpossibleCharacter') : codeRejection;
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setError('');
+    setCodeRejection('');
+  };
+
+  // TASK-401: the code is checked here, so a wrong one is corrected in place
+  // instead of leading to a page with only an error on it.
+  const handleJoin = async (event) => {
     event.preventDefault();
-    const code = joinCode.trim().toUpperCase();
-    if (!code) return;
-    navigate(`/party/${code}`);
+    if (busy || !joinCode) return;
+    if (hasImpossibleCharacter || joinCode.length !== ROOM_CODE_LENGTH) {
+      if (!hasImpossibleCharacter) setCodeRejection(t('party.codeTooShort'));
+      trackEvent('party_code_rejected', { reason: hasImpossibleCharacter ? 'impossible_character' : 'too_short' });
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setCodeRejection('');
+    try {
+      const response = await fetch(`${API_URL}/party-rooms/${joinCode}?language=${i18n.language}`, {
+        headers: getApiHeaders(),
+      });
+      if (response.status === 404 || response.status === 410) {
+        const expired = response.status === 410;
+        setCodeRejection(t(expired ? 'party.codeExpired' : 'party.codeNotFound'));
+        trackEvent('party_code_rejected', { reason: expired ? 'expired' : 'not_found' });
+        return;
+      }
+      if (!response.ok) throw new Error(`room check failed: ${response.status}`);
+      navigate(`/party/${joinCode}`);
+    } catch (fetchError) {
+      console.error('Error checking party room code:', fetchError);
+      setError(t('party.joinError'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -81,14 +122,14 @@ const PartyRoomHomeScreen = () => {
           <button
             type="button"
             className={`party-home-tab ${mode === 'create' ? 'active' : ''}`}
-            onClick={() => setMode('create')}
+            onClick={() => switchMode('create')}
           >
             {t('party.createTab')}
           </button>
           <button
             type="button"
             className={`party-home-tab ${mode === 'join' ? 'active' : ''}`}
-            onClick={() => setMode('join')}
+            onClick={() => switchMode('join')}
           >
             {t('party.joinTab')}
           </button>
@@ -117,15 +158,29 @@ const PartyRoomHomeScreen = () => {
           <input
             id="party-join-name"
             type="text"
-            maxLength={6}
+            maxLength={ROOM_CODE_LENGTH}
             value={joinCode}
-            onChange={(event) => setJoinCode(event.target.value)}
+            onChange={(event) => {
+              setJoinCode(event.target.value.replace(/\s/g, '').toUpperCase());
+              setCodeRejection('');
+            }}
             placeholder={t('party.roomCodePlaceholder')}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            aria-invalid={Boolean(codeError)}
+            aria-describedby={codeError ? 'party-code-error' : undefined}
             required
           />
-          <button type="submit" className="btn-primary">
-            {t('party.joinButton')}
+          {codeError && <p id="party-code-error" role="alert" className="party-home-error">{codeError}</p>}
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? t('party.joining') : t('party.joinButton')}
           </button>
+          {codeRejection && (
+            <button type="button" className="btn-secondary" onClick={() => switchMode('create')}>
+              {t('party.createInsteadButton')}
+            </button>
+          )}
         </form>
       )}
 

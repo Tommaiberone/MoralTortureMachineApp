@@ -224,7 +224,7 @@ const PartyRoomScreen = () => {
         setJoinError(response.status === 409 ? t('party.roomUnavailable') : t('party.joinError'));
         return;
       }
-      trackEvent('party_room_joined_ui', { room_code: roomCode });
+      trackEvent('party_room_joined_ui', { room_code: roomCode, joined_late: room?.status !== 'lobby' });
       await fetchRoom();
     } catch (fetchError) {
       console.error('Error joining party room:', fetchError);
@@ -337,10 +337,26 @@ const PartyRoomScreen = () => {
   }
 
   if (!room.hasJoined) {
+    // TASK-401: a started room still takes people, until its last vote closes.
+    const round = { current: room.currentRoundIndex + 1, total: room.dilemmaCount };
+    if (room.status === 'completed' || (room.status === 'reveal' && round.current >= round.total)) {
+      return (
+        <main className="screen-container party-room-screen">
+          <p className="text-box-default">{t('party.gameOver')}</p>
+          <button type="button" className="btn-primary" onClick={() => navigate('/party')}>
+            {t('party.createInsteadButton')}
+          </button>
+        </main>
+      );
+    }
     return (
       <main className="screen-container party-room-screen">
         <h1 className="screen-title-large">{t('party.roomTitle', { code: roomCode })}</h1>
-        <p className="screen-subtitle">{t('party.participantCount', { count: room.participantCount })}</p>
+        <p className="screen-subtitle">
+          {room.status === 'lobby'
+            ? t('party.participantCount', { count: room.participantCount })
+            : t(room.status === 'question' ? 'party.joinLateQuestion' : 'party.joinLateReveal', round)}
+        </p>
         <form className="party-home-form" onSubmit={handleJoin}>
           <label htmlFor="party-join-display-name">{t('party.yourNameLabel')}</label>
           <input

@@ -1,7 +1,7 @@
 ---
 id: TASK-401
 title: 'Party Room: far entrare i ritardatari e aiutare chi sbaglia codice'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18 18:10'
 labels:
@@ -20,7 +20,13 @@ Dagli avvisi di ops_error_alerts (TASK-399). Il 2026-12-18 alle 13:29 UTC, in un
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Chi arriva a partita iniziata puo' entrare e votare dal round corrente (test backend)
-- [ ] #2 Premi e verdetto corretti con un giocatore che ha saltato dei round (test backend)
-- [ ] #3 Un codice inesistente si corregge senza cambiare pagina
+- [x] #1 Chi arriva a partita iniziata puo' entrare e votare dal round corrente (test backend)
+- [x] #2 Premi e verdetto corretti con un giocatore che ha saltato dei round (test backend)
+- [x] #3 Un codice inesistente si corregge senza cambiare pagina
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30 (ADR-182): cinque prove nuove in backend/tests/test_party_room.py al posto di quella che voleva il rifiuto. Versione web 1.21.0 -> 1.22.0, `versionCode` fermo a 36. L'esempio nel campo era ABC123, un codice impossibile: ora ABC234. Nessuna prova nel browser.
+<!-- SECTION:NOTES:END -->
