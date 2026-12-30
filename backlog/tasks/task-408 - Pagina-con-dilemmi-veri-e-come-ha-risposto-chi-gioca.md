@@ -1,7 +1,7 @@
 ---
 id: TASK-408
 title: 'Pagina con dilemmi veri e come ha risposto chi gioca'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30 12:00'
 labels:
@@ -27,8 +27,14 @@ Misura: aggiungere la pagina a `SEO_LANDINGS`; per vederla nel riepilogo serve a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pagina raggiungibile, collegata dalle altre pagine per Google e presente nella sitemap, in inglese e in italiano
-- [ ] #2 Testo e percentuali dalla stessa fonte, con minimo di voti e ripiego se la chiamata fallisce
-- [ ] #3 Invito a giocare e a sfidare qualcuno, con eventi
-- [ ] #4 Nessun numero inventato o fissato a mano
+- [x] #1 Pagina raggiungibile, collegata dalle altre pagine per Google e presente nella sitemap, in inglese e in italiano
+- [x] #2 Testo e percentuali dalla stessa fonte, con minimo di voti e ripiego se la chiamata fallisce
+- [x] #3 Invito a giocare e a sfidare qualcuno, con eventi
+- [x] #4 Nessun numero inventato o fissato a mano
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30 (ADR-180): 12 dilemmi in inglese, 8 in italiano, `components/DilemmaVoteList.jsx`. Versione web 1.19.0 -> 1.20.0, `versionCode` fermo a 36. Verificato il disegno iniziale di tutte le pagine senza browser (testo presente, nessuna percentuale prima della risposta) e i dati veri dell'API; nessuna prova nel browser. Per leggerla da sola nei totali: TASK-409.
+<!-- SECTION:NOTES:END -->

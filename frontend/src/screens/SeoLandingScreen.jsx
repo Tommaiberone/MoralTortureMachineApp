@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import DilemmaVoteList from '../components/DilemmaVoteList';
 import SEO from '../components/SEO';
 import { SEO_LANDINGS } from '../content/seoLandings';
 import { combineSchemas, getBreadcrumbSchema, getFAQSchemaFromItems, getSeoLandingSchema } from '../utils/structuredData';
@@ -51,14 +52,23 @@ export default function SeoLandingScreen({ landingId, locale }) {
   );
 
   // Party Room has no tutorial: the lobby explains itself.
-  const startMode = (mode) => {
-    trackEvent('seo_landing_cta_clicked', { landing: landingId, destination: mode });
+  const startMode = (mode, position) => {
+    trackEvent('seo_landing_cta_clicked', { landing: landingId, destination: mode, position });
     if (mode === 'party') {
       navigate(destinationForMode.party);
       return;
     }
     navigateToMode(navigate, mode, destinationForMode[mode]);
   };
+
+  const renderCtas = (position) => (
+    <div className="seo-landing-ctas">
+      <button type="button" className="seo-landing-primary" onClick={() => startMode(landing.mode, position)}>{landing.primaryCta}</button>
+      {landing.secondaryCta && (
+        <button type="button" className="btn-secondary" onClick={() => startMode(landing.secondaryMode, position)}>{landing.secondaryCta}</button>
+      )}
+    </div>
+  );
 
   return (
     <main className="seo-landing">
@@ -86,24 +96,27 @@ export default function SeoLandingScreen({ landingId, locale }) {
         <p className="seo-landing-eyebrow">{landing.eyebrow}</p>
         <h1>{landing.heading}</h1>
         <p className="seo-landing-lead">{landing.lead}</p>
-        <div className="seo-landing-ctas">
-          <button type="button" className="seo-landing-primary" onClick={() => startMode(landing.mode)}>{landing.primaryCta}</button>
-          {landing.secondaryCta && (
-            <button type="button" className="btn-secondary" onClick={() => startMode(landing.secondaryMode)}>{landing.secondaryCta}</button>
-          )}
-        </div>
+        {renderCtas('top')}
 
-        <section aria-labelledby="examples-heading">
-          <h2 id="examples-heading">{locale === 'it' ? 'Tre scelte da cui partire' : 'Three choices to start with'}</h2>
-          <div className="seo-landing-grid">
-            {landing.examples.map(([title, body]) => (
-              <article className="seo-landing-card" key={title}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {landing.questions ? (
+          <section aria-labelledby="questions-heading">
+            <h2 id="questions-heading">{landing.questionsTitle}</h2>
+            <DilemmaVoteList items={landing.questions} locale={locale} />
+            {renderCtas('after_questions')}
+          </section>
+        ) : (
+          <section aria-labelledby="examples-heading">
+            <h2 id="examples-heading">{locale === 'it' ? 'Tre scelte da cui partire' : 'Three choices to start with'}</h2>
+            <div className="seo-landing-grid">
+              {landing.examples.map(([title, body]) => (
+                <article className="seo-landing-card" key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {landing.sections.map((section) => (
           <section className="seo-landing-section" key={section.title}>

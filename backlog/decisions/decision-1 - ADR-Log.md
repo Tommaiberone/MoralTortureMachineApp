@@ -7062,3 +7062,19 @@ Party Room as it works. The Italian page says that the game itself is in English
 Consequences: fewer people from this page may finish a solo test, because a room needs at least two people. Judge it on
 `bySearchLanding.moral_dilemma_game_en` from 2027-01-13, all ways of playing together: before, 57 of 189 new people finished a test and 2
 made a room in 30 days. If fewer people play in total, go back.
+
+### ADR-180 — One search page with real dilemmas and the way players voted (`TASK-408`, 2026-12-30)
+
+Context: the site appears for searches such as "moral dilemma questions" with almost no clicks, and no page had the questions.
+
+Options: a page per dilemma (rejected: thin, near-identical pages, `ADR-020`); percentages written into the page (rejected: they age, and
+some answers in `dilemmas_en.json` are the other way round, `TASK-371`); one page that reads text and votes together when it opens (chosen).
+
+Decision: `/moral-dilemma-questions` (12 dilemmas) and `/it/domande-dilemmi-morali` (8). Text and percentages of a dilemma come from the same
+reply of `GET /dilemmas/by-ids`. Until it arrives, or if it fails, the packaged text is shown without percentages; the same holds under 100
+votes. Italian dilemmas have 13-21 votes each, so the Italian page adds the English votes of the same dilemma, only when the six values of
+both answers match, and says so. On 2026-12-30 they matched for all 17 dilemmas that exist in Italian, read one by one.
+
+Consequences: each view reads 12 to 16 small items, no new resource. The page says "votes", not "people": one person can vote more than
+once. `seo_landing_cta_clicked` gains `position` (`top`, `after_questions`). The weekly totals count the page in `search_landing` but not on
+its own until `TASK-409`.

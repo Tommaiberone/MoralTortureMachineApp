@@ -47,11 +47,13 @@ const HomeScreen = () => {
       test: '/it/test-dilemmi-morali',
       ethical: '/it/dilemmi-etici',
       game: '/it/gioco-dilemmi-morali',
+      questions: '/it/domande-dilemmi-morali',
     }
     : {
       test: '/moral-dilemma-test',
       ethical: '/ethical-dilemmas',
       game: '/moral-dilemma-game',
+      questions: '/moral-dilemma-questions',
     };
 
   return (
@@ -91,6 +93,7 @@ const HomeScreen = () => {
           <Link to={seoPaths.test}>{t('home.seo_resource_test')}</Link>
           <Link to={seoPaths.ethical}>{t('home.seo_resource_ethical')}</Link>
           <Link to={seoPaths.game}>{t('home.seo_resource_game')}</Link>
+          <Link to={seoPaths.questions}>{t('home.seo_resource_questions')}</Link>
         </nav>
 
         <button
