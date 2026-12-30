@@ -38,5 +38,25 @@
       { "id": "fdb443319692f34c68e8dcb7", "title": "The Second Fender-Bender" },
       { "id": "3649f97c2cbeea5d81df8a8d", "title": "The Plagiarized Paper" }
     ]
+  },
+  "c6": {
+    "number": 6,
+    "title": "The Performance Review",
+    "stamp": "Confidential",
+    "themeIntro": "You have a boss, a salary, and a very good reason to say nothing. This file does not record what you were paid to do - only what you were paid to overlook.",
+    "soloSlug": "c6-solo",
+    "partySlug": "c6-party",
+    "dilemmas": [
+      { "id": "490dff434b94795b5b1f90c3", "title": "The Eight-Month Gap" },
+      { "id": "369cd901d3256572c1ac36f1", "title": "The Borrowed Idea" },
+      { "id": "31f576280842559bb853f89f", "title": "The Rounded Hours" },
+      { "id": "4c9f88868dcb83d10b43b5f1", "title": "The Equal Share" },
+      { "id": "49a9a1dceb9a6aa1c5fb2dac", "title": "The Misdirected Email" },
+      { "id": "9c266daf1ba92859d336825f", "title": "The Paid Opinion" },
+      { "id": "c9e2a2f6b8c09500545a42b2", "title": "The Dropped Lamb Chop" },
+      { "id": "ee69b49956de86bc7879c0f9", "title": "The Launch Bonus" },
+      { "id": "5f969e01ded3c495e47f188b", "title": "The Better Offer" },
+      { "id": "beab7afd3f04c8457ae09434", "title": "The Logistics Job" }
+    ]
   }
 }

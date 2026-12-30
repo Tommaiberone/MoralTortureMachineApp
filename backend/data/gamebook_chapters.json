@@ -32,5 +32,22 @@
       "fdb443319692f34c68e8dcb7",
       "3649f97c2cbeea5d81df8a8d"
     ]
+  },
+  "c6": {
+    "number": 6,
+    "soloSlug": "c6-solo",
+    "partySlug": "c6-party",
+    "dilemmaBaseIds": [
+      "490dff434b94795b5b1f90c3",
+      "369cd901d3256572c1ac36f1",
+      "31f576280842559bb853f89f",
+      "4c9f88868dcb83d10b43b5f1",
+      "49a9a1dceb9a6aa1c5fb2dac",
+      "9c266daf1ba92859d336825f",
+      "c9e2a2f6b8c09500545a42b2",
+      "ee69b49956de86bc7879c0f9",
+      "5f969e01ded3c495e47f188b",
+      "beab7afd3f04c8457ae09434"
+    ]
   }
 }
