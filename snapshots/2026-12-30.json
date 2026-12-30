@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:26Z",
+  "generatedAt": "2026-12-30T11:32Z",
   "lastEventAt": "2026-12-30T11:26Z",
   "funnel": {
     "last7Days": {
@@ -578,7 +578,9 @@
           "of": 33,
           "pct": 9.1,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 2,
+        "playedInAPartyRoom": 0
       },
       "other_web": {
         "newPeople": 134,
@@ -613,7 +615,9 @@
           "of": 70,
           "pct": 11.4,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 8,
+        "playedInAPartyRoom": 9
       },
       "bySearchLanding": {
         "moral_dilemma_test_en": {
@@ -650,6 +654,8 @@
             "pct": 9.1,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 14
         },
         "moral_dilemma_test_it": {
@@ -686,6 +692,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "ethical_dilemmas_en": {
@@ -722,6 +730,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 1
         },
         "ethical_dilemmas_it": {
@@ -758,6 +768,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "moral_dilemma_game_en": {
@@ -794,6 +806,8 @@
             "pct": 11.1,
             "smallSample": true
           },
+          "madeAPartyRoom": 2,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 50
         },
         "moral_dilemma_game_it": {
@@ -830,6 +844,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 9
         }
       }
@@ -868,7 +884,9 @@
           "of": 139,
           "pct": 7.9,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 4,
+        "playedInAPartyRoom": 0
       },
       "other_web": {
         "newPeople": 554,
@@ -903,7 +921,9 @@
           "of": 305,
           "pct": 12.1,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 24,
+        "playedInAPartyRoom": 32
       },
       "bySearchLanding": {
         "moral_dilemma_test_en": {
@@ -940,6 +960,8 @@
             "pct": 8.0,
             "smallSample": false
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 96
         },
         "moral_dilemma_test_it": {
@@ -976,6 +998,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "ethical_dilemmas_en": {
@@ -1012,6 +1036,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 1
         },
         "ethical_dilemmas_it": {
@@ -1048,6 +1074,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 1
         },
         "moral_dilemma_game_en": {
@@ -1084,6 +1112,8 @@
             "pct": 8.8,
             "smallSample": false
           },
+          "madeAPartyRoom": 2,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 142
         },
         "moral_dilemma_game_it": {
@@ -1120,6 +1150,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 2,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 20
         }
       }
@@ -1158,7 +1190,9 @@
           "of": 51,
           "pct": 5.9,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 1,
+        "playedInAPartyRoom": 2
       },
       "other_web": {
         "newPeople": 611,
@@ -1193,7 +1227,9 @@
           "of": 370,
           "pct": 11.9,
           "smallSample": false
-        }
+        },
+        "madeAPartyRoom": 22,
+        "playedInAPartyRoom": 19
       },
       "bySearchLanding": {
         "moral_dilemma_test_en": {
@@ -1230,6 +1266,8 @@
             "pct": 2.3,
             "smallSample": false
           },
+          "madeAPartyRoom": 1,
+          "playedInAPartyRoom": 1,
           "clickedTheButton": 55
         },
         "moral_dilemma_test_it": {
@@ -1266,6 +1304,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "ethical_dilemmas_en": {
@@ -1302,6 +1342,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "ethical_dilemmas_it": {
@@ -1338,6 +1380,8 @@
             "pct": null,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 0
         },
         "moral_dilemma_game_en": {
@@ -1374,6 +1418,8 @@
             "pct": 28.6,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 1,
           "clickedTheButton": 19
         },
         "moral_dilemma_game_it": {
@@ -1410,6 +1456,8 @@
             "pct": 0.0,
             "smallSample": true
           },
+          "madeAPartyRoom": 0,
+          "playedInAPartyRoom": 0,
           "clickedTheButton": 1
         }
       }
@@ -1509,6 +1557,7 @@
     "Duel numbers before 2026-12-18 describe links that worked for one guest only (ADR-170).",
     "testCompletion counts only people who opened the test since 2026-12-30: Duel guests used to count as starters and never as finishers. Do not compare it with older snapshots, use previous30Days (TASK-406).",
     "Shares before 2026-12-09 22:00 UTC counted taps too: judge a share surface on sinceSharesAreReal.",
+    "broughtByAPlayer misses Party guests who came in with a code or a QR: see party.guestsNewToTheGame.",
     "peopleReachingAnswer needs a browser event that some blockers stop: read its shape, not its first number."
   ]
 }
