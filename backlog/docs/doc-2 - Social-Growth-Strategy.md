@@ -169,7 +169,8 @@ from 2027-01-13 (`TASK-403`).
 From 2026-12-18 the weekly routine does these on its own with fresh totals
 (`ADR-171`, rules in `doc-3`); only Android releases wait for the user.
 
-1. Make the "game with friends" search page lead to a game with friends
+1. Done on 2026-12-30, re-read from 2027-01-13 (`ADR-179`): the "game with
+   friends" search page leads to a game with friends
    (`TASK-407`): it brings the most new people and loses almost half of those
    who start (`ADR-178`).
 2. One page with real dilemmas and how players answered (`TASK-408`), for

@@ -9,6 +9,7 @@ import './SeoLandingScreen.css';
 
 const destinationForMode = {
   evaluation: '/evaluation-dilemmas',
+  party: '/party',
 };
 
 export default function SeoLandingScreen({ landingId, locale }) {
@@ -49,9 +50,14 @@ export default function SeoLandingScreen({ landingId, locale }) {
     ])
   );
 
-  const startMode = () => {
-    trackEvent('seo_landing_cta_clicked', { landing: landingId, destination: landing.mode });
-    navigateToMode(navigate, landing.mode, destinationForMode[landing.mode]);
+  // Party Room has no tutorial: the lobby explains itself.
+  const startMode = (mode) => {
+    trackEvent('seo_landing_cta_clicked', { landing: landingId, destination: mode });
+    if (mode === 'party') {
+      navigate(destinationForMode.party);
+      return;
+    }
+    navigateToMode(navigate, mode, destinationForMode[mode]);
   };
 
   return (
@@ -80,7 +86,12 @@ export default function SeoLandingScreen({ landingId, locale }) {
         <p className="seo-landing-eyebrow">{landing.eyebrow}</p>
         <h1>{landing.heading}</h1>
         <p className="seo-landing-lead">{landing.lead}</p>
-        <button type="button" className="seo-landing-primary" onClick={startMode}>{landing.primaryCta}</button>
+        <div className="seo-landing-ctas">
+          <button type="button" className="seo-landing-primary" onClick={() => startMode(landing.mode)}>{landing.primaryCta}</button>
+          {landing.secondaryCta && (
+            <button type="button" className="btn-secondary" onClick={() => startMode(landing.secondaryMode)}>{landing.secondaryCta}</button>
+          )}
+        </div>
 
         <section aria-labelledby="examples-heading">
           <h2 id="examples-heading">{locale === 'it' ? 'Tre scelte da cui partire' : 'Three choices to start with'}</h2>

@@ -7046,3 +7046,19 @@ reason is a hypothesis: `TASK-407` tests it.
 Consequences: completion in snapshots before 2026-12-30 is not comparable; use
 `previous30Days`. `broughtByAPlayer` still misses Party guests who come in with
 a code or a QR: read `party.guestsNewToTheGame` next to it.
+
+### ADR-179 — The "game with friends" search page opens a Party Room first (`TASK-407`, 2026-12-30)
+
+Context: `ADR-178` found that `/moral-dilemma-game` promises a game with friends, opens a solo test, and loses almost half of those who
+start. Its text still described passing one phone around, a mode removed by `ADR-074`.
+
+Options: soften the promise and keep the solo test; bring Pass-the-Phone back (rejected by the user in `ADR-074`); open a Party Room, with
+the solo test as the second button (chosen).
+
+Decision: the last one, in English and Italian. Title, description, text and FAQ (and the structured data built from them) describe the
+Party Room as it works. The Italian page says that the game itself is in English. `seo_landing_cta_clicked` carries `destination` `party` or
+`evaluation`. This replaces the part of `ADR-074` about where these two pages lead.
+
+Consequences: fewer people from this page may finish a solo test, because a room needs at least two people. Judge it on
+`bySearchLanding.moral_dilemma_game_en` from 2027-01-13, all ways of playing together: before, 57 of 189 new people finished a test and 2
+made a room in 30 days. If fewer people play in total, go back.

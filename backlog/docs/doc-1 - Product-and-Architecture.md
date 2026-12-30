@@ -1153,7 +1153,8 @@ dev table, or `/dev` SSM hierarchy.
   routes: English and Italian versions of the moral-dilemma test, ethical
   dilemmas, and moral-dilemma game. Content lives in
   `frontend/src/content/seoLandings.js`; the shared screen is
-  `frontend/src/screens/SeoLandingScreen.jsx`.
+  `frontend/src/screens/SeoLandingScreen.jsx`. The game page opens a Party Room
+  first and the solo test second (`ADR-179`); the others open the solo test.
 - Each landing has its own canonical URL, reciprocal `hreflang` pair,
   visible FAQ, internal links, FAQ/WebPage/Breadcrumb structured data, and a
   matching `sitemap.xml` entry. These routes must remain editorial pages, not
