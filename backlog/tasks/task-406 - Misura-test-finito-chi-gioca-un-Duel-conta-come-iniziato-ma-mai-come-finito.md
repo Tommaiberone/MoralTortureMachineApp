@@ -1,0 +1,31 @@
+---
+id: TASK-406
+title: 'Misura "test finito": chi gioca un Duel conta come iniziato ma mai come finito'
+status: To Do
+assignee: []
+created_date: '2026-12-30 11:30'
+labels:
+  - analytics
+  - bug
+dependencies: []
+priority: high
+ordinal: 306000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Trovato nell'analisi del 2026-12-30. Il completamento del test divide chi ha `test_completed`/`results_analyzed` per chi ha `answer_selected`/`vote_cast`. Ma `vote_cast` lo scrive il server a ogni `POST /vote`, e quella chiamata la fanno anche ChallengeLandingScreen (ospiti di un Duel) e BookChapterEntryScreen: chi gioca solo li' entra nel denominatore e non puo' mai entrare nel numeratore, perche' finisce con `challenge_completed_client`. Stessa definizione in scripts/weekly_growth_snapshot.py (ANSWERED/COMPLETED) e in GENERIC_FUNNEL_STAGES di backend_fastapi.py (dashboard).
+
+Effetto: il link di gruppo (ADR-170) porta piu' ospiti e quindi abbassa il numero. Settimana al 23/12: 67,1% dichiarato, circa 75% togliendo i 19 arrivi `duel_challenge`; settimana al 30/12: 72,0% dichiarato, circa 76% togliendone 9 (stima dai totali, non un ricalcolo sugli eventi). Un calo resta comunque: 30 giorni 86,9% -> 74,8%, circa 78% togliendo i 32 ospiti entrati in un Duel; i 30 giorni precedenti non si possono correggere dai totali.
+
+Nel frattempo non leggere il calo del completamento come una regressione del test.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Chi ha votato solo dentro un Duel o un capitolo del libro non entra nel denominatore del completamento, nel riepilogo settimanale e nella dashboard (test backend per entrambi)
+- [ ] #2 Chi gioca sia un Duel sia il test resta contato come prima
+- [ ] #3 Il riepilogo settimanale mostra il completamento anche per provenienza (pagine per Google / resto), con lo stesso denominatore
+- [ ] #4 I 30 giorni e i 30 precedenti ricalcolati con la definizione nuova, e una voce nelle decisioni con la lettura corretta
+<!-- AC:END -->
