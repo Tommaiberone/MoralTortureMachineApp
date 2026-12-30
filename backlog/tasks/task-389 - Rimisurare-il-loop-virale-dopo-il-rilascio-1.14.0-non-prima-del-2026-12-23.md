@@ -33,4 +33,12 @@ Da ADR-168. Due settimane dopo il deploy web di 1.14.0 (2026-12-09), e separando
 Lettura intermedia 2026-12-18 in ADR-169 (8,7 giorni, campioni piccoli). Resta aperto: rileggere dal 2026-12-23, togliendo le visite del report PageSpeed (TASK-392).
 
 2026-12-18: la misura la fa la routine settimanale coi totali del branch growth-data (ADR-171); in una sessione locale: scripts/weekly_growth_snapshot.py.
+
+2026-12-30, numeri pronti per chiudere (ADR-178, `shares.sinceSharesAreReal` dal 2026-12-09):
+- Spread the guilt: 27 condivisioni completate, 129 annullate, 0 persone arrivate.
+- Daily "ask the audience": 14 completate, 36 annullate, 0 persone arrivate.
+- Sfida Duel: 30 completate, 4 annullate, 33 persone arrivate con `duel_challenge`.
+- Link Duel di gruppo dal 2026-12-18: 32 ospiti, contro 5 nel periodo di confronto; 22 hanno finito.
+- Invito Party dal 2026-12-22: 10 inviati, 4 persone arrivate.
+Manca la decisione su cosa togliere o cambiare (criteri 2 e 3).
 <!-- SECTION:NOTES:END -->

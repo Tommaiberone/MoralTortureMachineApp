@@ -84,6 +84,7 @@ class WeeklyGrowthSnapshotTests(unittest.TestCase):
             row("s1", "seo_landing_cta_clicked", start + 1), row("s1", "test_started", start + 2),
             row("s1", "answer_selected", start + 3, properties={"question_number": 1}),
             row("s1", "answer_selected", start + 4, properties={"question_number": 2}),
+            row("s1", "party_room_created", start + 5),
             row("s2", "seo_landing_viewed", start, properties={"landing": "made up", "locale": "en"}),
             row("home", "landing_viewed", start), row("home", "test_started", start + 1),
             row("home", "answer_selected", start + 2, properties={"question_number": 5}),
@@ -100,6 +101,7 @@ class WeeklyGrowthSnapshotTests(unittest.TestCase):
         self.assertEqual(other["madeADuelLink"]["count"], 1)
         game = entry["bySearchLanding"]["moral_dilemma_game_en"]
         self.assertEqual((game["newPeople"], game["clickedTheButton"]), (1, 1))
+        self.assertEqual((game["madeAPartyRoom"], game["playedInAPartyRoom"]), (1, 0))
         self.assertNotIn("made up", json.dumps(entry))
 
     def test_party_counts_rooms_that_got_a_guest(self):

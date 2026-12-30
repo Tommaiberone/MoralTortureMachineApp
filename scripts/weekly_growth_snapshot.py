@@ -231,6 +231,8 @@ class History:
                     for number in range(1, TEST_LENGTH + 1)
                 },
                 "madeADuelLink": rate(len(group & done["challenge_share_ready"]), len(group & finished)),
+                "madeAPartyRoom": len(group & done["party_room_created"]),
+                "playedInAPartyRoom": len(group & done["party_room_vote_cast"]),
             }
 
         landings = {}
@@ -352,6 +354,7 @@ def build_snapshot(legacy_rows, product_rows, now_ms):
             "testCompletion counts only people who opened the test since 2026-12-30: Duel guests used to count as "
             "starters and never as finishers. Do not compare it with older snapshots, use previous30Days (TASK-406).",
             "Shares before 2026-12-09 22:00 UTC counted taps too: judge a share surface on sinceSharesAreReal.",
+            "broughtByAPlayer misses Party guests who came in with a code or a QR: see party.guestsNewToTheGame.",
             "peopleReachingAnswer needs a browser event that some blockers stop: read its shape, not its first number.",
         ],
     }

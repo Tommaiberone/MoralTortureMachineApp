@@ -169,20 +169,19 @@ from 2027-01-13 (`TASK-403`).
 From 2026-12-18 the weekly routine does these on its own with fresh totals
 (`ADR-171`, rules in `doc-3`); only Android releases wait for the user.
 
-1. Re-measure the loop after 1.14.0, not before 2026-12-23 (`TASK-389`),
-   then decide on Spread the guilt (9 completed shares, 65 dismissed).
-   Success signal for the group link: guests beyond the first per link
-   (dashboard, Moral Duel tab) and Duel-referred share of new players.
-2. Let latecomers into a Party Room (`TASK-401`). The button that sends the
-   invitation is on the web since 2026-12-22 (`TASK-400`): from 2027-01-05
-   compare the share of rooms with a guest with 15 of 34. In the 30 days to 2026-12-18, 19 of 34 rooms
-   never got a guest, but 14 of the 15 that did were played, with groups of up
-   to 8 people. It is the mode where one person brings the most others.
-3. Confirm that Android users run 1.15.0, released on 2026-12-18 with the
-   group link (`TASK-395`).
-4. Per-surface viral scoreboard on the dashboard (`TASK-388`).
-5. Android image share (`TASK-387`).
-6. SEO visitors: they start as often as others but finish less; measure them
-   on their own (`TASK-382`), then give them a reason to challenge someone
-   (`TASK-390`).
-7. D7 retention stays the gate for paid acquisition (`TASK-273`).
+1. Make the "game with friends" search page lead to a game with friends
+   (`TASK-407`): it brings the most new people and loses almost half of those
+   who start (`ADR-178`).
+2. One page with real dilemmas and how players answered (`TASK-408`), for
+   searches where the site already appears without clicks.
+3. Decide on Spread the guilt and the Daily audience share (`TASK-389`): 27
+   and 14 completed shares since 2026-12-09, nobody arrived.
+4. Let latecomers into a Party Room (`TASK-401`). From 2027-01-05 compare the
+   share of rooms with a guest since the invite button with 16 of 32 in the 30
+   days before it (`TASK-400`). It is the mode where one person brings the
+   most others: 23 people new to the game were Party guests in 30 days.
+5. From 2027-01-13: guests who send a challenge of their own (`ADR-176`).
+6. Per-surface viral scoreboard on the dashboard (`TASK-388`).
+7. Android image share (`TASK-387`).
+8. Give the other search visitors a reason to challenge someone (`TASK-390`).
+9. D7 retention stays the gate for paid acquisition (`TASK-273`).

@@ -25,3 +25,9 @@ Da ADR-167/168: chi entra da una landing SEO e' ormai circa meta' dei nuovi uten
 - [ ] #1 Ipotesi e intervento scelti sui numeri di TASK-382
 - [ ] #2 Intervento implementato con tracciamento e rimisurato
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30: i numeri per scegliere ci sono (`entryPoints`, ADR-178). Il primo intervento e' TASK-407.
+<!-- SECTION:NOTES:END -->

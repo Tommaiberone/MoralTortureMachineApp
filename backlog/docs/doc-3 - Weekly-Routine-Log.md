@@ -40,6 +40,16 @@ from the "Next steps" in `doc-2`. The export works since 2026-12-18
 scheduled at 15:17, GitHub started it at 20:40 on 2026-12-23, and the routine
 of 20:04 found last week's numbers.
 
+Where to look (since 2026-12-30, `ADR-178`):
+- `entryPoints`: search pages against the rest, and each search page on its
+  own: how many finish, at which answer they stop, how many make a Duel link or
+  a Party Room;
+- `party`: rooms that got a guest, before and after the invite button;
+- `shares.sinceSharesAreReal`: completed and dismissed shares per surface, with
+  the people who arrived from each campaign;
+- `funnel`: compare completion with `previous30Days`, never with a snapshot
+  older than 2026-12-30.
+
 Use the numbers to choose the work and to judge the last change. Close an A/B
 test only with `abs(zAgainstMostSeen) >= 1.96` and `enoughPeople` on both sides,
 one test per run, following `.claude/commands/analytics-optimize.md`. Record
@@ -67,3 +77,4 @@ new branch from `main`, revert the revert commit, fix, publish again.
 | 2026-12-22 | sharing | TASK-400 | 1 | done | Run asked for by the user, a day early. Same area as the last run, which had published nothing; first card on the board. Hypothesis: rooms stay empty because the lobby only had a code and a QR. Measure: rooms with a guest, 15 of 34 before. Totals from 2026-12-18: no decision on numbers. No live browser check. |
 | 2026-12-23 | - | - | 1 | nothing | Run started by hand. `latest.json` on `growth-data` is from 2026-12-18 (5 days old): no decision on numbers, and TASK-389 / TASK-395 cannot be read yet. The last run was `sharing`, so TASK-401 waits; TASK-390 depends on TASK-382 numbers. New user note on the gamebook (generate all chapters and a black-and-white fountain-pen creepy image per dilemma) is out of the routine's scope and needs an image generator that is not free here; recorded as TASK-402 for a person-led session. The first push used `[publish]` but the marker is `[pubblica]` (doc-3). |
 | 2026-12-26 | sharing | TASK-403 | 1 | done | Local session with the user, does not count as a run's area. Reading of the 2026-12-23 totals: 24 of 247 new people brought by a player (2 of 215 the week before), few days and possibly few groups. A guest's first own link is now free (`ADR-176`). Test completion fell from 88% to 77% (30 days) and 67% (last week): cause unknown, worth the next run. |
+| 2026-12-30 | - | TASK-406 | 1 | done | Local session with the user, does not count as a run's area. Completion was measured wrong and is corrected (`ADR-178`): 77.8% against 89.6% the month before. The drop comes mostly from `/moral-dilemma-game`, which promises a game with friends and opens a solo test: `TASK-407`. |

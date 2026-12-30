@@ -1,7 +1,7 @@
 ---
 id: TASK-406
 title: 'Misura "test finito": chi gioca un Duel conta come iniziato ma mai come finito'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30 11:30'
 labels:
@@ -24,8 +24,14 @@ Nel frattempo non leggere il calo settimanale come una regressione del test.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Chi ha votato solo dentro un Duel o un capitolo del libro non entra nel denominatore del completamento, nel riepilogo settimanale e nella dashboard (test backend per entrambi)
-- [ ] #2 Chi gioca sia un Duel sia il test resta contato come prima
-- [ ] #3 Il riepilogo settimanale mostra il completamento anche per provenienza (pagine per Google / resto), con lo stesso denominatore
-- [ ] #4 I 30 giorni e i 30 precedenti ricalcolati con la definizione nuova, e una voce nelle decisioni con la lettura corretta
+- [x] #1 Chi ha votato solo dentro un Duel o un capitolo del libro non entra nel denominatore del completamento, nel riepilogo settimanale e nella dashboard (test backend per entrambi)
+- [x] #2 Chi gioca sia un Duel sia il test resta contato come prima
+- [x] #3 Il riepilogo settimanale mostra il completamento anche per provenienza (pagine per Google / resto), con lo stesso denominatore
+- [x] #4 I 30 giorni e i 30 precedenti ricalcolati con la definizione nuova, e una voce nelle decisioni con la lettura corretta
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30: una risposta conta solo per chi ha anche aperto il test (`test_started` o `dilemma_fetched`), nella dashboard e nel riepilogo. Vale anche sui giorni gia' salvati. Lettura corretta in ADR-178.
+<!-- SECTION:NOTES:END -->

@@ -34,4 +34,6 @@ Trovato nell'analisi analytics del 2026-12-09 (ADR-167). Il result-to-share e' s
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18 (ADR-169): correzione. I 19-34 ingressi SEO a settimana sono di fine ottobre-meta' novembre, non di ottobre, e comprendono circa 12 visite a settimana del nostro report PageSpeed (TASK-392). Valori veri: 40, 79, 62 nelle settimane del 23/11, 30/11, 07/12. Negli ultimi 30 giorni iniziano come gli altri (74% contro 76%) ma finiscono meno (45% contro 61%).
+
+2026-12-30: il riepilogo settimanale separa gia' chi arriva da Google (`entryPoints`), anche per pagina. Resta da fare solo la dashboard.
 <!-- SECTION:NOTES:END -->

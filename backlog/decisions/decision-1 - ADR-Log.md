@@ -7014,3 +7014,35 @@ rates count the event name, and the weekly export cannot be changed by a weekly 
 Decision: `ChallengeLinkShare` takes `eventName` and `labels`; the lobby uses `party_invite_sent`, shown next to the room's separate counts.
 
 Consequences: Duel rates stay comparable with the past. The weekly export does not list the new event yet: only the dashboard shows it.
+
+### ADR-178 — Test completion counts only people who opened the test; the drop comes mostly from one search page (`TASK-406`, 2026-12-30)
+
+Context: completion divided the people with `test_completed` by the people with
+an answer, but the server writes `vote_cast` for Duel guests and readers of a
+book chapter too. They could enter the denominator and never the numerator, so
+the group Duel link (`ADR-170`) lowered the number by working well.
+
+Options: a new event or stored attribute for the solo test (needs a backfill);
+subtracting Duel arrivals (an estimate); counting an answer only for someone
+who also has `test_started` or `dilemma_fetched` (chosen: it works on the
+stored daily Sets, so past days are corrected too).
+
+Decision: that rule, in the dashboard and in the weekly totals. The totals also
+gain completion, furthest answer, Duel links and Party Rooms by entry point and
+by search page, Party Rooms with a guest, and shares since they are real.
+
+Corrected reading, 30 days to 2026-12-30 against the 30 before:
+- all: 498 of 640 (77.8%) against 466 of 520 (89.6%). The old definition said
+  74.8% and 86.9%: the bug lowered both, so the drop is real;
+- `/moral-dilemma-game` (English): new people from 33 to 189, completion 57 of
+  106 (54%), against 75 of 91 (82%) for `/moral-dilemma-test` (z = -4.3).
+  Without the two game pages the total is 83.5%;
+- web people who did not come from a search page: 305 of 351 (86.9%) against
+  370 of 404 (91.6%), z = -2.1: a smaller drop, not explained.
+
+The page promises a game with friends and opens a solo test. That this is the
+reason is a hypothesis: `TASK-407` tests it.
+
+Consequences: completion in snapshots before 2026-12-30 is not comparable; use
+`previous30Days`. `broughtByAPlayer` still misses Party guests who come in with
+a code or a QR: read `party.guestsNewToTheGame` next to it.
