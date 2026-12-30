@@ -61,4 +61,8 @@
 #include "chapters/chapter-02.typ"
 #pagebreak()
 
+// Case Files 3-5 are not written yet (TASK-327 to TASK-329).
+#include "chapters/chapter-06.typ"
+#pagebreak()
+
 #include "typst/closing.typ"

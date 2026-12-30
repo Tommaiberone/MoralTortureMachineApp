@@ -722,6 +722,18 @@ class GamebookChapterTestCase(_PartyRoomFixtureMixin, unittest.TestCase):
     def _resolve(self, slug):
         return asyncio.run(get_gamebook_chapter(slug, request_with_headers({})))
 
+    def test_every_chapter_has_ten_different_dilemmas_from_the_catalog(self):
+        data_dir = os.path.join(os.path.dirname(backend_module.__file__), "..", "data")
+        with open(os.path.join(data_dir, "dilemmas_en.json"), encoding="utf-8") as catalog_file:
+            catalog_ids = {item["_id"] for item in json.load(catalog_file)}
+        with open(os.path.join(data_dir, "gamebook_chapters.json"), encoding="utf-8") as chapters_file:
+            chapters = json.load(chapters_file)
+        self.assertIn("c6", chapters)
+        printed = [base_id for chapter in chapters.values() for base_id in chapter["dilemmaBaseIds"]]
+        self.assertEqual(len(printed), 10 * len(chapters))
+        self.assertEqual(len(set(printed)), len(printed))  # no dilemma in two chapters
+        self.assertLessEqual(set(printed), catalog_ids)
+
     def test_solo_and_party_slug_of_the_same_chapter_share_one_dilemma_sequence(self):
         # AC#4: scanning either QR of chapter c1 must open the identical
         # sequence of dilemmas, in the identical order.
