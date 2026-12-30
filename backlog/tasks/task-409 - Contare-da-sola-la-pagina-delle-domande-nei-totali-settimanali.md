@@ -22,4 +22,5 @@ Da TASK-408 (ADR-180). Per una sessione locale: i file sono protetti per la pass
 <!-- AC:BEGIN -->
 - [ ] #1 `moralDilemmaQuestions` e' in `SEARCH_LANDINGS` di scripts/weekly_growth_snapshot.py, con il test aggiornato
 - [ ] #2 Le due pagine sono in `page_urls` di .github/growth-intelligence.json e i termini "pass the phone" / "passa il telefono" sono tolti (ADR-179)
+- [ ] #3 I totali contano `daily_party_cta_clicked`, i clic su "Challenge someone else" e `compare_spectator_cta_clicked` (ADR-181, TASK-389)
 <!-- AC:END -->

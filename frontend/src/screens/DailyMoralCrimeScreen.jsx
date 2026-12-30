@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import SEO from '../components/SEO';
 import PushOptIn from '../components/PushOptIn';
@@ -27,6 +27,7 @@ const nextRefreshLabel = (isoDate, locale) => {
 };
 
 const DailyMoralCrimeScreen = () => {
+  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   // TASK-376: the Daily push opens /daily tagged utm_source=push.
   usePushOpened();
@@ -199,7 +200,19 @@ const DailyMoralCrimeScreen = () => {
                 </section>
               )}
 
-              <button type="button" className="btn-primary daily-share-button" onClick={() => void askTheAudience()}>
+              {/* TASK-389: rooms bring new players, the shared card has not so far. */}
+              <button
+                type="button"
+                className="btn-primary daily-share-button"
+                onClick={() => {
+                  trackEvent('daily_party_cta_clicked');
+                  navigate('/party');
+                }}
+              >
+                {t('daily.party_button')}
+              </button>
+              <p className="daily-share-copy">{t('daily.party_hint')}</p>
+              <button type="button" className="btn-secondary daily-share-button" onClick={() => void askTheAudience()}>
                 {t('daily.ask_audience')}
               </button>
               <p className="daily-share-copy">{t('daily.ask_audience_hint')}</p>
