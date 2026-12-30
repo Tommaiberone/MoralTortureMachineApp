@@ -17,9 +17,9 @@ ordinal: 306000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Trovato nell'analisi del 2026-12-30. Il completamento del test divide chi ha `test_completed`/`results_analyzed` per chi ha `answer_selected`/`vote_cast`. Ma `vote_cast` lo scrive il server a ogni `POST /vote`, e quella chiamata la fanno anche ChallengeLandingScreen (ospiti di un Duel) e BookChapterEntryScreen: chi gioca solo li' entra nel denominatore e non puo' mai entrare nel numeratore, perche' finisce con `challenge_completed_client`. Stessa definizione in scripts/weekly_growth_snapshot.py (ANSWERED/COMPLETED) e in GENERIC_FUNNEL_STAGES di backend_fastapi.py (dashboard).
 
-Effetto: il link di gruppo (ADR-170) porta piu' ospiti e quindi abbassa il numero. Settimana al 23/12: 67,1% dichiarato, circa 75% togliendo i 19 arrivi `duel_challenge`; settimana al 30/12: 72,0% dichiarato, circa 76% togliendone 9 (stima dai totali, non un ricalcolo sugli eventi). Un calo resta comunque: 30 giorni 86,9% -> 74,8%, circa 78% togliendo i 32 ospiti entrati in un Duel; i 30 giorni precedenti non si possono correggere dai totali.
+Effetto: il link di gruppo (ADR-170) porta piu' ospiti e quindi abbassa il numero. Settimana al 23/12: 67,1% dichiarato, circa 75% togliendo i 19 arrivi `duel_challenge`; settimana al 30/12: 72,0% dichiarato, circa 76% togliendone 9 (stima dai totali, non un ricalcolo sugli eventi). Il calo mensile (86,9% -> 74,8%) invece non e' spiegato da questo: togliendo i 32 ospiti entrati in un Duel si arriva a circa 78%, ma anche i 30 giorni precedenti salirebbero, e dai totali non si puo' dire di quanto. Un'altra parte probabile e' la provenienza: chi entra dalle pagine per Google finisce il 54% delle volte che inizia (139 su 258) contro il 74% degli altri (305 su 410), ed e' passato dal 36% al 41% dei nuovi web fra il 18 e il 30 dicembre.
 
-Nel frattempo non leggere il calo del completamento come una regressione del test.
+Nel frattempo non leggere il calo settimanale come una regressione del test.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
