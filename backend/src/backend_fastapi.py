@@ -6381,6 +6381,18 @@ def _identity_funnel_from_stage_identities(
     return funnel
 
 
+def _without_answers_from_other_modes(stage_identities: dict[str, set[str]]) -> dict[str, set[str]]:
+    """TASK-406: POST /vote writes vote_cast for Duel guests and readers of a
+    book chapter too. They never complete the solo test, so they must not sit
+    in its "answered" stage: an answer counts only for an identity that also
+    started the test in the same window. Works on the stored daily Sets as
+    well, so past days are corrected without a backfill."""
+    return {
+        **stage_identities,
+        "answered": stage_identities.get("answered", set()) & stage_identities.get("test_started", set()),
+    }
+
+
 def _stage_identities_from_events(
     events: list[dict[str, Any]],
     stages: tuple[tuple[str, str], ...],
@@ -6995,12 +7007,13 @@ def build_analytics_overview(
             row["sessions"] = len(set_aggregates["activeSessionsByDay"].get(date_key, set()))
         daily_rows.append(row)
 
-    if set_aggregates is not None:
-        funnel = _identity_funnel_from_stage_identities(
-            set_aggregates["funnelStageIdentities"], GENERIC_FUNNEL_STAGES, count_key="users"
-        )
-    else:
-        funnel = _identity_funnel_from_stage_identities(funnel_identities, GENERIC_FUNNEL_STAGES, count_key="users")
+    funnel = _identity_funnel_from_stage_identities(
+        _without_answers_from_other_modes(
+            set_aggregates["funnelStageIdentities"] if set_aggregates is not None else funnel_identities
+        ),
+        GENERIC_FUNNEL_STAGES,
+        count_key="users",
+    )
 
     total_events = len(events)
     exact_events = platform_resolution_counts["exact"]

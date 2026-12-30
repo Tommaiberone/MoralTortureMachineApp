@@ -334,6 +334,35 @@ class AnalyticsDailyAggregateTests(unittest.TestCase):
         shared_stage = next(row for row in funnel if row["stage"] == "shared")
         self.assertEqual(shared_stage["users"], 1)
 
+    def test_duel_votes_do_not_count_as_answers_to_the_solo_test(self):
+        """TASK-406: a Duel guest calls POST /vote (vote_cast) without ever
+        opening the test. Same result from the raw events and from the
+        write-time daily Sets."""
+        now_ms = 1785369600000
+        legacy = [
+            {"anonymousUserId": who, "sessionId": f"s-{who}", "timestamp": now_ms - 5000 + offset,
+             "actionType": name, "platform": "web"}
+            for offset, (who, name) in enumerate([
+                ("solo", "dilemma_fetched"), ("solo", "vote_cast"), ("solo", "results_analyzed"),
+                ("guest", "vote_cast"),
+                ("both", "vote_cast"), ("both", "dilemma_fetched"), ("both", "vote_cast"),
+            ])
+        ]
+        product = [{"eventId": "e1", "anonymousUserId": "guest", "sessionId": "s-guest", "occurredAt": now_ms - 1000,
+                    "actionType": "challenge_completed_client", "platform": "web", "properties": "{}"}]
+        merged: dict[str, set[str]] = {}
+        for source, rows in (("legacy", legacy), ("product", product)):
+            for raw in rows:
+                for name, identities in _set_aggregate_increments(normalize_analytics_event(raw, source)).items():
+                    merged[name] = merged.get(name, set()) | identities
+        aggregates = [{"dayKey": _analytics_day_key(now_ms - 5000), **merged}]
+
+        for items in (None, aggregates):
+            with self.subTest(aggregates=items is not None):
+                overview = build_analytics_overview(legacy, product, days=7, now_ms=now_ms, aggregate_items=items)
+                users = {row["stage"]: row["users"] for row in overview["funnel"]}
+                self.assertEqual((users["test_started"], users["answered"], users["test_completed"]), (2, 2, 1))
+
     def test_set_increments_union_the_same_identity_across_days_for_retention(self):
         """TASK-300.2 AC#1/#6: retention needs to see the same identity as
         active on two distinct days, not deduped away across days - only

@@ -26,13 +26,18 @@ TABLE_PREFIX = "prod-moral-torture-machine"
 # The group Duel link went live (ADR-170): Duel numbers before and after this
 # moment are not comparable.
 GROUP_DUEL_LIVE = int(datetime(2026, 12, 18, 15, 58, tzinfo=timezone.utc).timestamp() * 1000)
+# From here a share event means a completed share (ADR-168).
+REAL_SHARES_LIVE = int(datetime(2026, 12, 9, 22, 0, tzinfo=timezone.utc).timestamp() * 1000)
+# The lobby button that sends a Party Room link (TASK-400).
+PARTY_INVITE_LIVE = int(datetime(2026, 12, 22, 16, 10, tzinfo=timezone.utc).timestamp() * 1000)
 MIN_SAMPLE = 30
+TEST_LENGTH = 5  # MAX_DILEMMAS in EvaluationDilemmasScreen.jsx
 # Concluded tests whose old exposures would still look like a fresh winner.
 ENDED_EXPERIMENTS = {"challengeButtonCopy"}  # ADR-158, ADR-169
 
 INVITE_CAMPAIGNS = (
     "result_share", "duel_challenge", "duel_rematch", "duel_compare",
-    "ask_the_audience", "spread_the_guilt", "party_recap",
+    "ask_the_audience", "spread_the_guilt", "party_recap", "party_invite",
 )
 # Share event -> campaign its link carries. share_clicked depends on the object.
 SHARE_CAMPAIGNS = {
@@ -40,12 +45,23 @@ SHARE_CAMPAIGNS = {
     "dilemma_audience_share_clicked": "spread_the_guilt",
     "party_room_recap_shared": "party_recap",
     "share_card_downloaded": "result_share",
+    "party_invite_sent": "party_invite",
 }
 SHARE_EVENTS = (*SHARE_CAMPAIGNS, "share_clicked", "daily_moral_crime_shared")
+STARTED = {"test_started", "dilemma_fetched"}
+# The server writes vote_cast for every POST /vote, and Duel guests and readers
+# of a book chapter call it too. They never finish "the test", so an answer
+# counts only for someone who also started it (TASK-406).
 ANSWERED = {"answer_selected", "vote_cast"}
 COMPLETED = {"test_completed", "results_analyzed"}
 RESULT = {"result_viewed", "results_analyzed"}
 INVITE_LANDINGS = {"challenge_landing_viewed", "challenge_opened"}
+# landingId in frontend/src/content/seoLandings.js -> name in the output.
+SEARCH_LANDINGS = {
+    "moralDilemmaTest": "moral_dilemma_test",
+    "ethicalDilemmas": "ethical_dilemmas",
+    "moralDilemmaGame": "moral_dilemma_game",
+}
 
 
 def label(value, pattern=r"[a-z0-9_]{1,40}"):
@@ -105,7 +121,7 @@ class History:
         who = lambda names: set().union(*(seen[n] for n in names))
         new = {i for i, e in self.first.items()
                if start <= e["occurredAt"] < end and (platform is None or e["platform"] == platform)}
-        answered, completed, result = who(ANSWERED), who(COMPLETED), who(RESULT)
+        answered, completed, result = who(ANSWERED) & who(STARTED), who(COMPLETED), who(RESULT)
         return {
             "days": round((end - start) / DAY, 1),
             "people": len({e["identity"] for e in events}),
@@ -188,17 +204,72 @@ class History:
         return f"{name}:{label(detail)}" if detail else name
 
     def entry_points(self, start, end):
-        """Search landings against every other web entry."""
-        finished = {e["identity"] for e in self.events if e["eventName"] in COMPLETED}
-        started = {e["identity"] for e in self.events if e["eventName"] in ("dilemma_fetched", *ANSWERED)}
-        result = {}
-        for name in ("search_landing", "other_web"):
-            group = {who for who, e in self.first.items()
-                     if start <= e["occurredAt"] < end and e["platform"] == "web"
-                     and (e["eventName"] == "seo_landing_viewed") == (name == "search_landing")}
-            result[name] = {"newPeople": len(group), "startedPlaying": rate(len(group & started), len(group)),
-                            "finishedATest": rate(len(group & finished), len(group))}
-        return result
+        """New web people by where they came in: how far they get and what they do next."""
+        done = defaultdict(set)
+        furthest = Counter()
+        for event in self.events:
+            who = event["identity"]
+            done[event["eventName"]].add(who)
+            number = event["properties"].get("question_number")
+            if event["eventName"] == "answer_selected" and isinstance(number, int) and 1 <= number <= TEST_LENGTH:
+                furthest[who] = max(furthest[who], number)
+        did = lambda names: set().union(*(done[n] for n in names))
+        opened, answered, finished = did(STARTED), did(ANSWERED), did(COMPLETED)
+        new = {who: e for who, e in self.first.items() if start <= e["occurredAt"] < end and e["platform"] == "web"}
+        from_search = {who for who, e in new.items() if e["eventName"] == "seo_landing_viewed"}
+
+        def progress(group):
+            testers = group & opened & answered
+            return {
+                "newPeople": len(group),
+                "startedPlaying": rate(len(group & (opened | answered)), len(group)),
+                "finishedATest": rate(len(group & finished), len(group)),
+                "testCompletion": rate(len(testers & finished), len(testers)),
+                "openedTheTest": len(group & opened),
+                "peopleReachingAnswer": {
+                    str(number): sum(1 for who in group if furthest[who] >= number)
+                    for number in range(1, TEST_LENGTH + 1)
+                },
+                "madeADuelLink": rate(len(group & done["challenge_share_ready"]), len(group & finished)),
+            }
+
+        landings = {}
+        for landing, name in SEARCH_LANDINGS.items():
+            for locale in ("en", "it"):
+                group = {who for who in from_search
+                         if new[who]["properties"].get("landing") == landing
+                         and new[who]["properties"].get("locale") == locale}
+                landings[f"{name}_{locale}"] = {
+                    **progress(group), "clickedTheButton": len(group & done["seo_landing_cta_clicked"]),
+                }
+        return {
+            "search_landing": progress(from_search),
+            "other_web": progress(set(new) - from_search),
+            "bySearchLanding": landings,
+        }
+
+    def party(self, start, end):
+        """Party Rooms by what happened in them. Room codes are only compared, never returned."""
+        rooms = defaultdict(set)
+        guests, created, invites = set(), 0, 0
+        for event in self.events:
+            if not start <= event["occurredAt"] < end:
+                continue
+            name = event["eventName"]
+            created += name == "party_room_created"
+            invites += name == "party_invite_sent"
+            if name in ("party_room_joined", "party_room_started"):
+                rooms[name].add(event["properties"].get("room_code"))
+            if name == "party_room_joined":
+                guests.add(event["identity"])
+        return {
+            "roomsCreated": created,
+            "roomsWithAGuest": rate(len(rooms["party_room_joined"]), created),
+            "roomsPlayed": len(rooms["party_room_started"]),
+            "guests": len(guests),
+            "guestsNewToTheGame": len({who for who in guests if start <= self.first[who]["occurredAt"] < end}),
+            "invitesSent": invites,
+        }
 
     def android_versions(self, start, end):
         versions = defaultdict(set)
@@ -254,8 +325,21 @@ def build_snapshot(legacy_rows, product_rows, now_ms):
             "sinceGroupLink": history.duel(GROUP_DUEL_LIVE, now_ms),
             "sameLengthBeforeGroupLink": history.duel(2 * GROUP_DUEL_LIVE - now_ms, GROUP_DUEL_LIVE),
         },
-        "shares": {"last7Days": history.shares(week, now_ms), "last30Days": history.shares(month, now_ms)},
-        "entryPoints": {"last30Days": history.entry_points(month, now_ms)},
+        "shares": {
+            "last7Days": history.shares(week, now_ms),
+            "last30Days": history.shares(month, now_ms),
+            "sinceSharesAreReal": history.shares(REAL_SHARES_LIVE, now_ms),
+        },
+        "party": {
+            "last30Days": history.party(month, now_ms),
+            "sinceInviteButton": history.party(PARTY_INVITE_LIVE, now_ms),
+            "thirtyDaysBeforeInviteButton": history.party(PARTY_INVITE_LIVE - 30 * DAY, PARTY_INVITE_LIVE),
+        },
+        "entryPoints": {
+            "last7Days": history.entry_points(week, now_ms),
+            "last30Days": history.entry_points(month, now_ms),
+            "previous30Days": history.entry_points(month - 30 * DAY, month),
+        },
         "androidVersionsLast7Days": history.android_versions(week, now_ms),
         "experimentsLast90Days": experiments(overview),
         "readingNotes": [
@@ -265,6 +349,10 @@ def build_snapshot(legacy_rows, product_rows, now_ms):
             "Until 2026-12-18 about 14 new web people a week were our own page speed report (ADR-169).",
             "Android reports a share as dismissed also when the target does not cover the app, e.g. Copy.",
             "Duel numbers before 2026-12-18 describe links that worked for one guest only (ADR-170).",
+            "testCompletion counts only people who opened the test since 2026-12-30: Duel guests used to count as "
+            "starters and never as finishers. Do not compare it with older snapshots, use previous30Days (TASK-406).",
+            "Shares before 2026-12-09 22:00 UTC counted taps too: judge a share surface on sinceSharesAreReal.",
+            "peopleReachingAnswer needs a browser event that some blockers stop: read its shape, not its first number.",
         ],
     }
 

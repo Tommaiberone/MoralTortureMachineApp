@@ -11,7 +11,14 @@ os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "testing")
 os.environ.setdefault("AWS_DEFAULT_REGION", "eu-west-1")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-from weekly_growth_snapshot import DAY, GROUP_DUEL_LIVE, build_snapshot, experiments, z_score  # noqa: E402
+from weekly_growth_snapshot import (  # noqa: E402
+    DAY,
+    GROUP_DUEL_LIVE,
+    PARTY_INVITE_LIVE,
+    build_snapshot,
+    experiments,
+    z_score,
+)
 
 NOW = GROUP_DUEL_LIVE + 10 * DAY
 HOUR = DAY // 24
@@ -47,6 +54,7 @@ class WeeklyGrowthSnapshotTests(unittest.TestCase):
     def test_completion_and_share_count_people_not_events(self):
         start = NOW - 2 * DAY
         funnel = self.snapshot(
+            row("a", "test_started", start - 1), row("b", "dilemma_fetched", start - 1),
             row("a", "answer_selected", start), row("a", "answer_selected", start + 1),
             row("a", "test_completed", start + 2), row("a", "result_viewed", start + 3),
             row("a", "share_clicked", start + 4, properties={"object_type": "challenge"}),
@@ -55,6 +63,61 @@ class WeeklyGrowthSnapshotTests(unittest.TestCase):
         self.assertEqual((funnel["testCompletion"]["count"], funnel["testCompletion"]["of"]), (1, 2))
         self.assertEqual(funnel["resultToShare"]["pct"], 100.0)
         self.assertTrue(funnel["resultToShare"]["smallSample"])
+
+    def test_a_duel_guest_is_not_someone_who_left_the_test(self):
+        start = NOW - 2 * DAY
+        funnel = self.snapshot(
+            row("guest", "challenge_landing_viewed", start, properties={"status": "open"}),
+            row("guest", "vote_cast", start + 1), row("guest", "challenge_completed_client", start + 2),
+            row("reader", "vote_cast", start), row("reader", "book_chapter_answer_selected", start + 1),
+            row("both", "vote_cast", start), row("both", "test_started", start + 1),
+            row("both", "answer_selected", start + 2), row("both", "test_completed", start + 3),
+            row("left", "test_started", start), row("left", "vote_cast", start + 1),
+        )["funnel"]["last7Days"]
+        self.assertEqual((funnel["testCompletion"]["count"], funnel["testCompletion"]["of"]), (1, 2))
+
+    def test_entry_points_show_where_search_visitors_stop(self):
+        start = NOW - 2 * DAY
+        landing = {"landing": "moralDilemmaGame", "locale": "en"}
+        entry = self.snapshot(
+            row("s1", "seo_landing_viewed", start, properties=landing),
+            row("s1", "seo_landing_cta_clicked", start + 1), row("s1", "test_started", start + 2),
+            row("s1", "answer_selected", start + 3, properties={"question_number": 1}),
+            row("s1", "answer_selected", start + 4, properties={"question_number": 2}),
+            row("s2", "seo_landing_viewed", start, properties={"landing": "made up", "locale": "en"}),
+            row("home", "landing_viewed", start), row("home", "test_started", start + 1),
+            row("home", "answer_selected", start + 2, properties={"question_number": 5}),
+            row("home", "test_completed", start + 3), row("home", "challenge_share_ready", start + 4),
+            row("odd", "landing_viewed", start),
+            row("odd", "answer_selected", start + 1, properties={"question_number": 99}),
+        )["entryPoints"]["last7Days"]
+        search, other = entry["search_landing"], entry["other_web"]
+        self.assertEqual(search["newPeople"], 2)
+        self.assertEqual(search["peopleReachingAnswer"], {"1": 1, "2": 1, "3": 0, "4": 0, "5": 0})
+        self.assertEqual(search["testCompletion"]["pct"], 0.0)
+        self.assertEqual(other["testCompletion"]["pct"], 100.0)
+        self.assertEqual(other["peopleReachingAnswer"]["5"], 1)
+        self.assertEqual(other["madeADuelLink"]["count"], 1)
+        game = entry["bySearchLanding"]["moral_dilemma_game_en"]
+        self.assertEqual((game["newPeople"], game["clickedTheButton"]), (1, 1))
+        self.assertNotIn("made up", json.dumps(entry))
+
+    def test_party_counts_rooms_that_got_a_guest(self):
+        after = PARTY_INVITE_LIVE + DAY
+        party = self.snapshot(
+            row("host", "landing_viewed", PARTY_INVITE_LIVE - 40 * DAY),
+            row("host", "party_room_created", after), row("host", "party_room_created", after + 1),
+            row("host", "party_invite_sent", after + 2),
+            row("g1", "party_room_joined", after + 3, properties={"room_code": "ROOM22"}),
+            row("g2", "party_room_joined", after + 4, properties={"room_code": "ROOM22"}),
+            row("host", "party_room_started", after + 5, properties={"room_code": "ROOM22"}),
+        )["party"]
+        self.assertEqual(party["thirtyDaysBeforeInviteButton"]["roomsCreated"], 0)
+        since = party["sinceInviteButton"]
+        self.assertEqual((since["roomsWithAGuest"]["count"], since["roomsWithAGuest"]["of"]), (1, 2))
+        self.assertEqual((since["roomsPlayed"], since["guests"], since["guestsNewToTheGame"]), (1, 2, 2))
+        self.assertEqual(since["invitesSent"], 1)
+        self.assertNotIn("ROOM22", json.dumps(party))
 
     def test_retention_needs_the_exact_day_and_a_finished_window(self):
         start = NOW - 20 * DAY
