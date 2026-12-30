@@ -1,7 +1,7 @@
 ---
 id: TASK-407
 title: 'La pagina "gioco con amici" deve far giocare con gli amici'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30 12:00'
 labels:
