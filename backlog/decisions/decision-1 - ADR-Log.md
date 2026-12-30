@@ -7100,3 +7100,20 @@ readable.
 
 Consequences: total completed shares will fall, which is expected: judge arrivals, not taps. Test completion should not get worse. Re-read
 from 2027-01-13; if the card still brings nobody, remove it too.
+
+### ADR-182 — A started Party Room still takes people; a wrong code is corrected in place (`TASK-401`, 2026-12-30)
+
+Context: in a group of seven, someone tried twice to get in 15 seconds after the start and was refused. In a month, 14 mistyped codes ended
+on a page with only an error.
+
+Options for latecomers: watch without voting; wait for a new room; join and vote from the current round (chosen).
+
+Decision: `POST /party-rooms/{code}/join` accepts a new person until the last vote closes, up to the usual 20. During a vote they vote in it
+and the round waits for them; during a reveal they start from the next one. The three awards that compare people's averages (closest pair,
+moral minority, most aligned) count only those who voted in at least half of the rounds; everyone who voted at least once keeps their own
+archetype and counts in the group's. The code field refuses characters that no code contains and checks the code before leaving the page.
+
+Consequences: someone who gets in and then leaves makes a round wait until the 10-minute safety limit, as already happened with anyone who
+left mid-game. The same half-of-the-rounds rule now applies to people who were there from the start and skipped rounds. Compatible with the
+Android app already distributed: it shows the same form and now gets in. New: `joined_late` on the two join events, `party_code_rejected`
+with a `reason`.

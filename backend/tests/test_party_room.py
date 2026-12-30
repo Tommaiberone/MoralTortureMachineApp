@@ -264,14 +264,113 @@ class PartyRoomTestCase(_PartyRoomFixtureMixin, unittest.TestCase):
         state = self._get_state(room["roomCode"], "host-1")
         self.assertEqual(state["participantCount"], 2)
 
-    def test_join_after_start_is_rejected(self):
-        room = self._create_room()
-        self._join(room["roomCode"], "guest-1")
-        self._start(room["roomCode"])
+    def _play_round(self, code, votes):
+        for participant, (choice, empathy) in votes.items():
+            self._vote(code, participant, choice, {"Empathy": empathy})
 
+    def test_latecomer_joins_a_started_room_and_votes_in_the_current_round(self):
+        code = self._create_room()["roomCode"]
+        self._join(code, "guest-1")
+        self._start(code)
+        self._vote(code, "host-1", "first")
+
+        self.assertEqual(self._join(code, "late-1")["status"], "question")
+        self._join(code, "late-1")  # a refresh must not count twice
+        backend_module._party_room_read_cache.clear()
+        state = self._get_state(code, "late-1")
+        self.assertTrue(state["hasJoined"])
+        self.assertFalse(state["hasVotedThisRound"])
+        self.assertEqual(state["participantCount"], 3)
+
+        # The round now waits for the latecomer too.
+        self._vote(code, "guest-1", "first")
+        self.assertEqual(self.rooms._items[(code,)]["status"], "question")
+        self._vote(code, "late-1", "second")
+        backend_module._party_room_read_cache.clear()
+        state = self._get_state(code, "host-1")
+        self.assertEqual(state["status"], "reveal")
+        self.assertEqual(state["roundResult"], {"firstVotes": 2, "secondVotes": 1})
+
+    def test_latecomer_during_a_reveal_votes_from_the_next_round(self):
+        code = self._create_room()["roomCode"]
+        self._join(code, "guest-1")
+        self._start(code)
+        self._play_round(code, {"host-1": ("first", 0.9), "guest-1": ("second", 0.1)})
+
+        self.assertEqual(self._join(code, "late-1")["status"], "reveal")
+        state = self._get_state(code, "late-1")
+        self.assertEqual(state["roundResult"], {"firstVotes": 1, "secondVotes": 1})
+        self.assertEqual(len(state["roundVotes"]), 2)
+
+        self._advance(code)
+        self._play_round(code, {"host-1": ("first", 0.9), "guest-1": ("first", 0.9)})
+        self.assertEqual(self.rooms._items[(code,)]["status"], "question")
+        self._vote(code, "late-1", "first")
+        self.assertEqual(self.rooms._items[(code,)]["status"], "reveal")
+
+    def test_join_is_refused_when_no_round_is_left(self):
+        code = self._create_room(count=3)["roomCode"]
+        self._join(code, "guest-1")
+        self._start(code)
+        for index in range(3):
+            self._play_round(code, {"host-1": ("first", 0.9), "guest-1": ("second", 0.1)})
+            if index == 2:  # last reveal: nothing left to vote on
+                with self.assertRaises(Exception) as raised:
+                    self._join(code, "late-1")
+                self.assertEqual(raised.exception.status_code, 409)
+            self._advance(code)
+        self.assertEqual(self.rooms._items[(code,)]["status"], "completed")
         with self.assertRaises(Exception) as raised:
-            self._join(room["roomCode"], "guest-2")
+            self._join(code, "late-1")
         self.assertEqual(raised.exception.status_code, 409)
+        self.assertEqual(self.rooms._items[(code,)]["participantCount"], 2)
+
+    def test_final_verdict_with_a_latecomer_who_skipped_most_rounds(self):
+        code = self._create_room(count=3)["roomCode"]
+        self._join(code, "guest-1")
+        self._join(code, "guest-2")
+        self._start(code)
+        for index in range(3):
+            votes = {"host-1": ("first", 0.9), "guest-1": ("first", 0.8), "guest-2": ("second", 0.3)}
+            if index == 2:
+                self._join(code, "late-1", name="Late")
+                votes["late-1"] = ("second", 0.0)
+            self._play_round(code, votes)
+            self._advance(code)
+
+        state = self._get_state(code, "late-1")
+        self.assertEqual(state["status"], "completed")
+        names = [p["displayName"] for p in state["participants"]]
+        late = names.index("Late")
+        self.assertEqual(len(names), 4)
+        self.assertIn("archetype", state["participants"][late])
+        self.assertEqual(state["participants"][late]["averages"]["Empathy"], 0.0)
+        # One answer out of three is not comparable with three out of three.
+        awards = state["awards"]
+        self.assertNotIn(late, awards["closestPair"]["participantKeys"])
+        self.assertNotEqual(awards["moralMinority"]["participantKey"], late)
+        self.assertNotEqual(awards["mostAlignedWithGroup"]["participantKey"], late)
+        self.assertNotEqual(awards["contrarian"]["participantKey"], late)
+        self.assertEqual(awards["mostControversialDilemma"]["roundIndex"], 2)
+
+    def test_final_verdict_when_a_latecomer_never_voted(self):
+        code = self._create_room(count=3)["roomCode"]
+        self._join(code, "guest-1")
+        self._start(code)
+        for index in range(3):
+            if index == 2:
+                self._join(code, "late-1", name="Late")
+            self._play_round(code, {"host-1": ("first", 0.9), "guest-1": ("second", 0.1)})
+            if index == 2:
+                self._force_safety_timeout(code)
+                self._get_state(code, "host-1")
+            self._advance(code)
+        backend_module._party_room_read_cache.clear()
+        state = self._get_state(code, "late-1")
+        self.assertEqual(state["status"], "completed")
+        late = next(p for p in state["participants"] if p["displayName"] == "Late")
+        self.assertNotIn("archetype", late)
+        self.assertIsNotNone(state["awards"]["closestPair"])
 
     def test_room_full_rejects_a_new_participant(self):
         room = self._create_room()

@@ -3924,8 +3924,10 @@ async def create_party_room(create_request: CreatePartyRoomRequest, request: Req
 
 @app.post("/party-rooms/{room_code}/join")
 async def join_party_room(room_code: str, join_request: JoinPartyRoomRequest, request: Request):
-    """Idempotent for the same identity (a rejoin/refresh is a no-op); rejects
-    once the room has started or is full, mirroring Duel's join guards."""
+    """Idempotent for the same identity (a rejoin/refresh is a no-op). Someone
+    who arrives after the start still gets in and votes from the current round,
+    or from the next one during a reveal (TASK-401); refused once there is no
+    round left to vote in, or when the room is full."""
     anonymous_user_id = require_anonymous_user_id(request)
     room = get_room_or_404(room_code)
     existing = party_participants_table.get_item(
@@ -3934,8 +3936,9 @@ async def join_party_room(room_code: str, join_request: JoinPartyRoomRequest, re
     if existing:
         return {"roomCode": room_code, "participantId": anonymous_user_id, "status": room["status"]}
 
-    if room["status"] != "lobby":
-        raise HTTPException(status_code=409, detail="This room has already started")
+    is_last_round = room["currentRoundIndex"] + 1 >= len(room["dilemmaBaseIds"])
+    if room["status"] == "completed" or (room["status"] == "reveal" and is_last_round):
+        raise HTTPException(status_code=409, detail="This game is already over")
 
     participants = _list_party_participants(room_code)
     if len(participants) >= PARTY_ROOM_MAX_PARTICIPANTS:
@@ -3959,8 +3962,10 @@ async def join_party_room(room_code: str, join_request: JoinPartyRoomRequest, re
         UpdateExpression="ADD participantCount :one",
         ExpressionAttributeValues={":one": 1},
     )
-    _track_duel_event(request, "party_room_joined", {"room_code": room_code})
-    return {"roomCode": room_code, "participantId": anonymous_user_id, "status": "lobby"}
+    _track_duel_event(request, "party_room_joined", {
+        "room_code": room_code, "joined_late": room["status"] != "lobby",
+    })
+    return {"roomCode": room_code, "participantId": anonymous_user_id, "status": room["status"]}
 
 
 @app.post("/party-rooms/{room_code}/start")
@@ -4376,7 +4381,14 @@ async def get_party_room(room_code: str, request: Request, language: str = "en")
 
     if is_completed:
         votes_by_round = _party_room_votes_by_round(participants, len(room["dilemmaBaseIds"]))
-        awards = compute_party_room_awards(participant_averages_by_index, votes_by_round, participant_choices_by_index)
+        # TASK-401: the awards that compare people need a comparable number of
+        # answers. Someone who voted in fewer than half of the rounds keeps
+        # their archetype but is left out of those comparisons.
+        comparable_averages = {
+            index: averages for index, averages in participant_averages_by_index.items()
+            if len(participant_choices_by_index[index]) * 2 >= len(room["dilemmaBaseIds"])
+        }
+        awards = compute_party_room_awards(comparable_averages, votes_by_round, participant_choices_by_index)
         controversial_index = awards["mostControversialRoundIndex"]
         if controversial_index is not None:
             base_id = room["dilemmaBaseIds"][controversial_index]

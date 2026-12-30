@@ -364,7 +364,8 @@ dev table, or `/dev` SSM hierarchy.
   a long opaque token like Duel's, since it is read aloud/typed/QR-scanned by
   people together in person and the room expires in hours) and
   `party_participants` (PK `roomCode`, SK `participantId` = the caller's
-  existing `anonymous_user_id`, with per-round votes in a nested map, both
+  existing `anonymous_user_id`; people can join until the last vote closes,
+  `ADR-182`; with per-round votes in a nested map, both
   with a 6h TTL; provisioned 1/1, then 5/5 after `TASK-191`, on-demand since
   `TASK-368`). There is no WebSocket. Every `GET`/`POST`
   first runs `_advance_party_room_if_due`, which moves `lobby -> question ->
