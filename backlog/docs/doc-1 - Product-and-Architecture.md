@@ -1149,12 +1149,14 @@ dev table, or `/dev` SSM hierarchy.
 
 ## Organic discovery architecture
 
-- Non-brand organic discovery is served by six hand-authored, intent-led React
+- Non-brand organic discovery is served by eight hand-authored, intent-led React
   routes: English and Italian versions of the moral-dilemma test, ethical
-  dilemmas, and moral-dilemma game. Content lives in
+  dilemmas, moral-dilemma game and moral-dilemma questions. Content lives in
   `frontend/src/content/seoLandings.js`; the shared screen is
   `frontend/src/screens/SeoLandingScreen.jsx`. The game page opens a Party Room
-  first and the solo test second (`ADR-179`); the others open the solo test.
+  first and the solo test second (`ADR-179`); the others open the solo test
+  first. The questions page shows dilemmas and votes from one reply of
+  `GET /dilemmas/by-ids` (`components/DilemmaVoteList.jsx`, `ADR-180`).
 - Each landing has its own canonical URL, reciprocal `hreflang` pair,
   visible FAQ, internal links, FAQ/WebPage/Breadcrumb structured data, and a
   matching `sitemap.xml` entry. These routes must remain editorial pages, not

@@ -173,7 +173,8 @@ From 2026-12-18 the weekly routine does these on its own with fresh totals
    friends" search page leads to a game with friends
    (`TASK-407`): it brings the most new people and loses almost half of those
    who start (`ADR-178`).
-2. One page with real dilemmas and how players answered (`TASK-408`), for
+2. Done on 2026-12-30 (`ADR-180`): one page with real dilemmas and how
+   players answered (`TASK-408`), for
    searches where the site already appears without clicks.
 3. Decide on Spread the guilt and the Daily audience share (`TASK-389`): 27
    and 14 completed shares since 2026-12-09, nobody arrived.

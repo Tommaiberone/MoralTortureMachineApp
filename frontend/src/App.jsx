@@ -71,6 +71,8 @@ const App = () => {
             <Route path="/it/dilemmi-etici" element={<SeoLandingScreen landingId="ethicalDilemmas" locale="it" />} />
             <Route path="/moral-dilemma-game" element={<SeoLandingScreen landingId="moralDilemmaGame" locale="en" />} />
             <Route path="/it/gioco-dilemmi-morali" element={<SeoLandingScreen landingId="moralDilemmaGame" locale="it" />} />
+            <Route path="/moral-dilemma-questions" element={<SeoLandingScreen landingId="moralDilemmaQuestions" locale="en" />} />
+            <Route path="/it/domande-dilemmi-morali" element={<SeoLandingScreen landingId="moralDilemmaQuestions" locale="it" />} />
             {/* Intentionally unlinked: protected by a server-side admin credential. */}
             <Route path="/admin/analytics" element={<AnalyticsAdminScreen />} />
             <Route path="/auth/callback" element={<AuthCallbackScreen />} />

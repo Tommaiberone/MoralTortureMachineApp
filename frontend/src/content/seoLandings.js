@@ -1,3 +1,5 @@
+import { DILEMMA_QUESTIONS } from './dilemmaQuestions';
+
 export const SEO_LANDINGS = {
   moralDilemmaTest: {
     en: {
@@ -34,7 +36,7 @@ export const SEO_LANDINGS = {
         ['How long does it take?', 'The first test contains five dilemmas and is designed to be completed in a few minutes.'],
         ['Can I play without an account?', 'Yes. You can begin anonymously and receive a result before deciding whether to sign in.'],
       ],
-      related: ['ethicalDilemmas', 'moralDilemmaGame'],
+      related: ['moralDilemmaQuestions', 'ethicalDilemmas', 'moralDilemmaGame'],
     },
     it: {
       path: '/it/test-dilemmi-morali',
@@ -70,7 +72,7 @@ export const SEO_LANDINGS = {
         ['Quanto tempo richiede?', 'Il primo test contiene cinque dilemmi ed è pensato per essere completato in pochi minuti.'],
         ['Posso giocare senza account?', 'Sì. Puoi iniziare in modo anonimo e ricevere un risultato prima di decidere se accedere.'],
       ],
-      related: ['ethicalDilemmas', 'moralDilemmaGame'],
+      related: ['moralDilemmaQuestions', 'ethicalDilemmas', 'moralDilemmaGame'],
     },
   },
   ethicalDilemmas: {
@@ -108,7 +110,7 @@ export const SEO_LANDINGS = {
         ['Which ethical theories appear here?', 'The scenarios can surface tensions often discussed in consequentialist, duty-based, virtue, care, and justice-oriented reasoning without requiring prior philosophy study.'],
         ['Can I discuss the dilemmas with friends?', 'Yes. Open a Party Room: everyone answers the same dilemmas on their own phone, and the choices are shown together once all have voted.'],
       ],
-      related: ['moralDilemmaTest', 'moralDilemmaGame'],
+      related: ['moralDilemmaQuestions', 'moralDilemmaTest', 'moralDilemmaGame'],
     },
     it: {
       path: '/it/dilemmi-etici',
@@ -144,7 +146,7 @@ export const SEO_LANDINGS = {
         ['Quali teorie etiche compaiono?', 'Gli scenari possono far emergere tensioni tipiche di ragionamenti consequenzialisti, basati sul dovere, sulle virtù, sulla cura e sulla giustizia, senza richiedere studi di filosofia.'],
         ['Posso discuterne con gli amici?', 'Sì. Aprite una stanza: ognuno risponde agli stessi dilemmi dal suo telefono, e le scelte si vedono insieme quando hanno votato tutti. Il gioco è in inglese.'],
       ],
-      related: ['moralDilemmaTest', 'moralDilemmaGame'],
+      related: ['moralDilemmaQuestions', 'moralDilemmaTest', 'moralDilemmaGame'],
     },
   },
   // TASK-407: this page used to promise a group game and open the solo test.
@@ -190,7 +192,7 @@ export const SEO_LANDINGS = {
         ['Can the others see how I voted?', 'Yes, once the vote closes. Names and choices are shown together, because that is where the discussion starts. The room is kept for about six hours.'],
         ['Can I play alone?', 'Yes. The solo test has five dilemmas and gives you a moral archetype. You can then challenge a friend to answer the same ones.'],
       ],
-      related: ['moralDilemmaTest', 'ethicalDilemmas'],
+      related: ['moralDilemmaQuestions', 'moralDilemmaTest', 'ethicalDilemmas'],
     },
     it: {
       path: '/it/gioco-dilemmi-morali',
@@ -231,7 +233,73 @@ export const SEO_LANDINGS = {
         ['Gli altri vedono come ho votato?', 'Sì, a votazione chiusa. Nomi e scelte appaiono insieme, perché la discussione comincia da lì. La stanza resta per circa sei ore.'],
         ['Posso giocare senza altre persone?', 'Sì. Il test individuale ha cinque dilemmi e ti dà un archetipo morale. Poi puoi sfidare un amico a rispondere agli stessi.'],
       ],
-      related: ['moralDilemmaTest', 'ethicalDilemmas'],
+      related: ['moralDilemmaQuestions', 'moralDilemmaTest', 'ethicalDilemmas'],
+    },
+  },
+  // TASK-408: real dilemmas from the game with the way players split. The list
+  // is in dilemmaQuestions.js; no vote or percentage is ever written here.
+  moralDilemmaQuestions: {
+    en: {
+      path: '/moral-dilemma-questions',
+      alternatePath: '/it/domande-dilemmi-morali',
+      title: 'Moral Dilemma Questions: See How Players Answered',
+      description: '12 moral dilemma questions from a free ethics game, each with the way players split. Read them, pick a side, then answer five or try them on friends.',
+      eyebrow: 'Pick a side before you look.',
+      heading: '12 moral dilemma questions, and how other people answered them.',
+      lead: 'Every question comes from the game. The percentages are the votes cast by the people who played it, counted when you open this page. Decide first, then look at who stands with you.',
+      primaryCta: 'Answer five and get your archetype',
+      mode: 'evaluation',
+      secondaryCta: 'Play against your friends',
+      secondaryMode: 'party',
+      questionsTitle: 'The questions',
+      questions: DILEMMA_QUESTIONS.en,
+      sections: [
+        {
+          title: 'How to use these questions in a conversation',
+          body: 'Read one aloud and let everyone choose before anyone explains. Then ask what each person was protecting, and what would have to change in the story for them to switch sides. The last question usually starts the real discussion.',
+        },
+        {
+          title: 'Two ways to challenge someone',
+          body: 'With a group, open a room: everyone votes on their own phone and you see who chose what. With one person, take the test first and send them your challenge at the end: they answer the same dilemmas and you compare.',
+        },
+      ],
+      faq: [
+        ['Where do the percentages come from?', 'From votes cast in the game. They describe the people who play here, not a whole country, and one person can vote more than once. A question with fewer than 100 votes shows no percentage.'],
+        ['Is the most voted answer the right one?', 'No. A majority shows which cost people found easier to accept, not which choice is correct.'],
+        ['Can I use these questions in class or at a party?', 'Yes. Some of them mention death, illness and violence, so choose the ones that suit your group.'],
+      ],
+      related: ['moralDilemmaTest', 'moralDilemmaGame', 'ethicalDilemmas'],
+    },
+    it: {
+      path: '/it/domande-dilemmi-morali',
+      alternatePath: '/moral-dilemma-questions',
+      title: 'Domande sui dilemmi morali: guarda come ha risposto chi gioca',
+      description: '8 domande sui dilemmi morali da un gioco gratuito, con le risposte di chi ha giocato. Leggile, scegli da che parte stare e mettile alla prova con gli amici.',
+      eyebrow: 'Scegli prima di guardare.',
+      heading: '8 dilemmi morali, e come hanno risposto gli altri.',
+      lead: 'Ogni domanda viene dal gioco. Le percentuali sono i voti di chi ha giocato, in inglese e in italiano, contati quando apri questa pagina. Prima decidi, poi guarda chi sta con te.',
+      primaryCta: 'Rispondi a cinque e scopri il tuo archetipo',
+      mode: 'evaluation',
+      secondaryCta: 'Gioca contro i tuoi amici',
+      secondaryMode: 'party',
+      questionsTitle: 'Le domande',
+      questions: DILEMMA_QUESTIONS.it,
+      sections: [
+        {
+          title: 'Come usare queste domande in una conversazione',
+          body: 'Leggetene una ad alta voce e fate scegliere tutti prima che qualcuno si spieghi. Poi chiedete cosa voleva proteggere ciascuno, e cosa dovrebbe cambiare nella storia per fargli cambiare idea. Di solito la discussione vera comincia da quest’ultima domanda.',
+        },
+        {
+          title: 'Due modi per sfidare qualcuno',
+          body: 'In gruppo, aprite una stanza: ognuno vota dal suo telefono e si vede chi ha scelto cosa. Con una sola persona, fai prima il test e alla fine mandale la tua sfida: risponde agli stessi dilemmi e vi confrontate.',
+        },
+      ],
+      faq: [
+        ['Da dove vengono le percentuali?', 'Dai voti dati nel gioco, quasi tutti nella versione inglese. Descrivono chi gioca qui, non un intero Paese, e una persona può votare più di una volta. Sotto i 100 voti la percentuale non compare.'],
+        ['La risposta più votata è quella giusta?', 'No. Una maggioranza mostra quale costo le persone hanno accettato più facilmente, non quale scelta sia corretta.'],
+        ['In che lingua è il gioco?', 'Per ora i dilemmi e le schermate di gioco sono in inglese.'],
+      ],
+      related: ['moralDilemmaTest', 'moralDilemmaGame', 'ethicalDilemmas'],
     },
   },
 };
