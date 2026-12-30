@@ -7,8 +7,6 @@ import { getApiHeaders } from '../utils/session';
 import { getSeenDilemmas, markDilemmaAsSeen } from '../utils/seenDilemmas';
 import SEO from '../components/SEO';
 import { trackEvent } from '../utils/analytics';
-import { withShareAttribution } from '../utils/attribution';
-import { shareMessage, shareUrlFor, trackShareOutcome } from '../utils/share';
 import "./EvaluationDilemmasScreen.css";
 
 // TASK-203: fixed length for every user, superseding TASK-23's 3/5/7
@@ -276,19 +274,6 @@ const EvaluationDilemmasScreen = () => {
     }
   };
 
-  const handleSpreadTheGuilt = async () => {
-    // TASK-384: the link is tagged so arrivals from it can be counted (354
-    // taps in 90 days had no attribution at all), and the event fires only
-    // once the share was not abandoned.
-    const url = withShareAttribution(shareUrlFor('/'), { source: 'audience_share', campaign: 'spread_the_guilt' });
-    const method = await shareMessage({ text: t('evaluation.audience_share_text'), url });
-    trackShareOutcome('dilemma_audience_share_clicked', method, {
-      mode: 'evaluation',
-      dilemma_id: dilemma._id,
-      question_number: currentDilemmaCount,
-    });
-    if (method === 'copy_link') alert(t('evaluation.audience_share_copied'));
-  };
 
   const pieChartData = [
     {
@@ -389,16 +374,6 @@ const EvaluationDilemmasScreen = () => {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <button
-                  type="button"
-                  className="btn-secondary evaluation-audience-button"
-                  onClick={handleSpreadTheGuilt}
-                >
-                  {t('evaluation.audience_cta_button')}
-                </button>
-                <p className="evaluation-audience-microcopy">
-                  {t('evaluation.audience_cta_microcopy')}
-                </p>
                 {evaluationComplete ? (
                   <button
                     onClick={() =>

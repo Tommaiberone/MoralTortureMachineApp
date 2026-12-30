@@ -7078,3 +7078,25 @@ both answers match, and says so. On 2026-12-30 they matched for all 17 dilemmas 
 Consequences: each view reads 12 to 16 small items, no new resource. The page says "votes", not "people": one person can vote more than
 once. `seo_landing_cta_clicked` gains `position` (`top`, `after_questions`). The weekly totals count the page in `search_landing` but not on
 its own until `TASK-409`.
+
+### ADR-181 — "Spread the guilt" is removed; the Daily sends people to a Party Room first (`TASK-389`, 2026-12-30)
+
+Context: shares counted since they are real (2026-12-09 to 2026-12-30), completed / dismissed / people arrived:
+- Spread the guilt, on every dilemma of the test: 27 / 129 / 0;
+- Daily "ask the audience": 14 / 36 / 0 (one more failed);
+- Duel link: 30 / 4 / 33 with `duel_challenge`;
+- Party invite, since 2026-12-22: 10 / not measured / 4.
+Finished Duel guests who made a link of their own: 1 of 22 since 2026-12-18. Result-to-share fell from 7.6% to 5.3% (35 of 463, 26 of 491).
+These totals do not contain the taps on "Challenge someone else" and on the spectators' button of the comparison.
+
+Reading: zero arrivals from 27 shares does not prove that nobody would ever come, but the button sits between each answer and the next
+dilemma, and four people in five who press it give up. Invitations that name a game to play together do bring people.
+
+Options: rewrite the text (weeks of measuring for a surface that starts from zero); keep both; remove one and demote the other (chosen).
+
+Decision: the button leaves the test (this replaces `ADR-075`). In the Daily the main button after the vote opens a Party Room
+(`daily_party_cta_clicked`); the card stays as the second one, because a vote can only be shared there. Campaign names and past events stay
+readable.
+
+Consequences: total completed shares will fall, which is expected: judge arrivals, not taps. Test completion should not get worse. Re-read
+from 2027-01-13; if the card still brings nobody, remove it too.
