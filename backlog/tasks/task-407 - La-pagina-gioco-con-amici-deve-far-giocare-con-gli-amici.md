@@ -1,7 +1,7 @@
 ---
 id: TASK-407
 title: 'La pagina "gioco con amici" deve far giocare con gli amici'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30 12:00'
 labels:
@@ -27,8 +27,14 @@ Misura: `entryPoints.last7Days.bySearchLanding.moral_dilemma_game_en`: `madeAPar
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Il pulsante principale della pagina porta a creare una stanza Party e il secondo al test, in inglese e in italiano
-- [ ] #2 Titolo, descrizione, testi, FAQ e dati strutturati descrivono come si gioca davvero
-- [ ] #3 `seo_landing_cta_clicked` distingue le due destinazioni
+- [x] #1 Il pulsante principale della pagina porta a creare una stanza Party e il secondo al test, in inglese e in italiano
+- [x] #2 Titolo, descrizione, testi, FAQ e dati strutturati descrivono come si gioca davvero
+- [x] #3 `seo_landing_cta_clicked` distingue le due destinazioni
 - [ ] #4 Rilettura dopo due settimane, con decisione nelle ADR
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30 (ADR-179): pagina cambiata in inglese e italiano, versione web 1.18.0 -> 1.19.0, `versionCode` fermo a 36. Corretta anche la risposta "con gli amici" in `/ethical-dilemmas`, che parlava di un solo dispositivo. Nessuna prova nel browser. Resta aperto il criterio 4: rileggere dal 2027-01-13. Per una sessione locale: in `.github/growth-intelligence.json` restano i termini "pass the phone" e "passa il telefono" (file protetto per la passata).
+<!-- SECTION:NOTES:END -->

@@ -106,7 +106,7 @@ export const SEO_LANDINGS = {
       faq: [
         ['Do ethical dilemmas have correct answers?', 'Some theories give different answers, but this game does not present one moral doctrine as the correct one. It asks you to make the trade-off explicit.'],
         ['Which ethical theories appear here?', 'The scenarios can surface tensions often discussed in consequentialist, duty-based, virtue, care, and justice-oriented reasoning without requiring prior philosophy study.'],
-        ['Can I discuss the dilemmas with friends?', 'Yes. Take turns answering on one device - you will see how the group\'s choices split before moving to the next dilemma.'],
+        ['Can I discuss the dilemmas with friends?', 'Yes. Open a Party Room: everyone answers the same dilemmas on their own phone, and the choices are shown together once all have voted.'],
       ],
       related: ['moralDilemmaTest', 'moralDilemmaGame'],
     },
@@ -142,34 +142,40 @@ export const SEO_LANDINGS = {
       faq: [
         ['I dilemmi etici hanno risposte corrette?', 'Teorie diverse danno risposte diverse, ma il gioco non presenta una dottrina morale come quella corretta. Ti chiede di rendere esplicito il compromesso.'],
         ['Quali teorie etiche compaiono?', 'Gli scenari possono far emergere tensioni tipiche di ragionamenti consequenzialisti, basati sul dovere, sulle virtù, sulla cura e sulla giustizia, senza richiedere studi di filosofia.'],
-        ['Posso discuterne con gli amici?', 'Sì. Rispondete a turno sullo stesso dispositivo: vedrete come si divide il gruppo prima di passare al dilemma successivo.'],
+        ['Posso discuterne con gli amici?', 'Sì. Aprite una stanza: ognuno risponde agli stessi dilemmi dal suo telefono, e le scelte si vedono insieme quando hanno votato tutti. Il gioco è in inglese.'],
       ],
       related: ['moralDilemmaTest', 'moralDilemmaGame'],
     },
   },
+  // TASK-407: this page used to promise a group game and open the solo test.
+  // Every claim below describes the Party Room as it works today (2 to 20
+  // people, one phone each, five dilemmas, votes shown with names after
+  // everyone has answered): if the room changes, change this text with it.
   moralDilemmaGame: {
     en: {
       path: '/moral-dilemma-game',
       alternatePath: '/it/gioco-dilemmi-morali',
       title: 'Moral Dilemma Game: Play Difficult Choices With Friends',
-      description: 'Play a free moral dilemma game with friends. Pass the phone, make difficult choices and start a better conversation about values.',
-      eyebrow: 'Pass the phone. Defend the choice.',
-      heading: 'A moral dilemma game that turns a quiet room into a real conversation.',
-      lead: 'Give a group one difficult choice at a time. Each person answers, sees how the room splits, and gets a reason to explain what mattered more than the alternative.',
-      primaryCta: 'Start the dilemmas',
-      mode: 'evaluation',
+      description: 'A free moral dilemma game for 2 to 20 friends. Open a room, everyone votes in secret on their own phone, then see who chose what. No account needed.',
+      eyebrow: 'Vote in secret. Defend it out loud.',
+      heading: 'A moral dilemma game that shows you what your friends would choose.',
+      lead: 'Open a room and send the link. Everyone gets the same five dilemmas on their own phone and votes without seeing the others. Then the machine shows who chose what.',
+      primaryCta: 'Open a room for your group',
+      mode: 'party',
+      secondaryCta: 'On your own? Take the test',
+      secondaryMode: 'evaluation',
       sections: [
         {
-          title: 'The game is the argument after the tap',
-          body: 'The choice is fast; the explanation is the point. A good moral dilemma gives friends permission to disagree without pretending that one of them is simply careless or cruel.',
-        },
-        {
           title: 'How to play with a group',
-          body: 'Put the phone in the middle, read the scenario aloud, let one person answer, then pass it on. Do not rush the disagreement: ask what each option protects and what it leaves behind.',
+          body: 'One person opens a room and shares its link, code or QR. The others join from their phone browser, in the same room or far away. When at least two people are in, the host starts the first dilemma.',
         },
         {
-          title: 'Better than a generic party question',
-          body: 'Absurd questions are fun. Ethical dilemmas add a second layer: they reveal how people weigh loyalty, fairness, responsibility, autonomy and care when those values cannot all win.',
+          title: 'The game is the argument after the vote',
+          body: 'Nobody sees the votes until everyone has answered. Then names and choices appear together, and the next dilemma waits until the host moves on. Take the time to ask what each choice was protecting.',
+        },
+        {
+          title: 'After five dilemmas, a verdict for the whole group',
+          body: 'Each player gets a moral archetype, and so does the group. The machine can also point out the two people who think most alike, the contrarian and the dilemma that split you the most. It is a game, not a judgment of anyone’s character.',
         },
       ],
       examples: [
@@ -178,9 +184,11 @@ export const SEO_LANDINGS = {
         ['Choice or protection?', 'Would you stop someone from making a decision you believe will hurt them?'],
       ],
       faq: [
-        ['How many people can play?', 'Two people or a small group sharing one device both work well.'],
-        ['Do we need accounts?', 'No. The group can begin anonymously.'],
-        ['Is it only for parties?', 'No. It also works for a class, a date, a dinner conversation, or anyone who enjoys arguing about difficult choices with care.'],
+        ['How many people can play?', 'From 2 to 20 in the same room, each on their own phone or computer.'],
+        ['Do we need accounts or an app?', 'No. The game opens in the browser and each player only types a name for the others to see.'],
+        ['Do we have to be in the same place?', 'No. Next to each other you can use the code or the QR; from far away, send the link and stay on a call to argue.'],
+        ['Can the others see how I voted?', 'Yes, once the vote closes. Names and choices are shown together, because that is where the discussion starts. The room is kept for about six hours.'],
+        ['Can I play alone?', 'Yes. The solo test has five dilemmas and gives you a moral archetype. You can then challenge a friend to answer the same ones.'],
       ],
       related: ['moralDilemmaTest', 'ethicalDilemmas'],
     },
@@ -188,24 +196,26 @@ export const SEO_LANDINGS = {
       path: '/it/gioco-dilemmi-morali',
       alternatePath: '/moral-dilemma-game',
       title: 'Gioco di dilemmi morali: fai scelte difficili con gli amici',
-      description: 'Gioca gratis a un gioco di dilemmi morali con gli amici. Passa il telefono, fai scelte difficili e inizia una conversazione migliore sui valori.',
-      eyebrow: 'Passa il telefono. Difendi la scelta.',
-      heading: 'Un gioco di dilemmi morali che trasforma una stanza silenziosa in una conversazione vera.',
-      lead: 'Proponete a un gruppo una scelta difficile alla volta. Ognuno risponde, vede come si divide il gruppo e ha un motivo per spiegare cosa contava più dell’alternativa.',
-      primaryCta: 'Avvia i dilemmi',
-      mode: 'evaluation',
+      description: 'Un gioco gratuito di dilemmi morali da 2 a 20 amici. Apri una stanza, ognuno vota in segreto dal suo telefono, poi si vede chi ha scelto cosa.',
+      eyebrow: 'Vota in segreto. Difendilo ad alta voce.',
+      heading: 'Un gioco di dilemmi morali che ti mostra cosa sceglierebbero i tuoi amici.',
+      lead: 'Apri una stanza e manda il link. Tutti ricevono gli stessi cinque dilemmi sul proprio telefono e votano senza vedere gli altri. Poi la macchina mostra chi ha scelto cosa.',
+      primaryCta: 'Apri una stanza per il gruppo',
+      mode: 'party',
+      secondaryCta: 'Giochi senza compagnia? Fai il test',
+      secondaryMode: 'evaluation',
       sections: [
         {
-          title: 'Il gioco è la discussione dopo il tap',
-          body: 'La scelta è veloce; la spiegazione è il punto. Un buon dilemma morale permette agli amici di non essere d’accordo senza fingere che uno di loro sia semplicemente superficiale o crudele.',
-        },
-        {
           title: 'Come giocare in gruppo',
-          body: 'Metti il telefono al centro, leggi lo scenario ad alta voce, lascia rispondere una persona e poi passa il dispositivo. Non affrettare il disaccordo: chiedi cosa protegge ogni opzione e cosa lascia indietro.',
+          body: 'Una persona apre la stanza e condivide link, codice o QR. Gli altri entrano dal browser del telefono, vicini o lontani. Quando ci sono almeno due persone, chi ha aperto la stanza avvia il primo dilemma.',
         },
         {
-          title: 'Più di una domanda da party generica',
-          body: 'Le domande assurde sono divertenti. I dilemmi etici aggiungono un secondo livello: mostrano come le persone pesano lealtà, equità, responsabilità, autonomia e cura quando non possono vincere tutte insieme.',
+          title: 'Il gioco è la discussione dopo il voto',
+          body: 'Nessuno vede i voti finché non hanno risposto tutti. Poi nomi e scelte appaiono insieme, e il dilemma successivo aspetta che chi ha aperto la stanza vada avanti. Prendetevi il tempo di chiedere cosa voleva proteggere ogni scelta.',
+        },
+        {
+          title: 'Dopo cinque dilemmi, un verdetto per tutto il gruppo',
+          body: 'Ogni giocatore riceve un archetipo morale, e anche il gruppo ne ha uno. La macchina può indicare anche le due persone che la pensano più allo stesso modo, il bastian contrario e il dilemma che vi ha divisi di più. È un gioco, non un giudizio sul carattere di nessuno.',
         },
       ],
       examples: [
@@ -214,9 +224,12 @@ export const SEO_LANDINGS = {
         ['Scelta o protezione?', 'Impediresti a qualcuno di prendere una decisione che pensi gli farà male?'],
       ],
       faq: [
-        ['In quanti si può giocare?', 'Funziona bene in due o in un piccolo gruppo che condivide un dispositivo.'],
-        ['Servono account?', 'No. Il gruppo può iniziare in modo anonimo.'],
-        ['È solo per le feste?', 'No. Funziona anche in classe, a un appuntamento, a cena o con chiunque ami discutere con cura di scelte difficili.'],
+        ['In quanti si può giocare?', 'Da 2 a 20 nella stessa stanza, ognuno dal suo telefono o computer.'],
+        ['Servono account o app?', 'No. Il gioco si apre nel browser e ogni giocatore scrive solo un nome da mostrare agli altri.'],
+        ['In che lingua è il gioco?', 'Per ora i dilemmi e le schermate di gioco sono in inglese.'],
+        ['Dobbiamo essere nello stesso posto?', 'No. Se siete vicini bastano il codice o il QR; da lontano mandate il link e restate in chiamata per discutere.'],
+        ['Gli altri vedono come ho votato?', 'Sì, a votazione chiusa. Nomi e scelte appaiono insieme, perché la discussione comincia da lì. La stanza resta per circa sei ore.'],
+        ['Posso giocare senza altre persone?', 'Sì. Il test individuale ha cinque dilemmi e ti dà un archetipo morale. Poi puoi sfidare un amico a rispondere agli stessi.'],
       ],
       related: ['moralDilemmaTest', 'ethicalDilemmas'],
     },
