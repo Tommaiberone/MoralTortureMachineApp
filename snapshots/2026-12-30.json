@@ -1,0 +1,548 @@
+{
+  "generatedAt": "2026-12-30T10:42Z",
+  "lastEventAt": "2026-12-30T08:47Z",
+  "funnel": {
+    "last7Days": {
+      "days": 7.0,
+      "people": 268,
+      "newPeople": 246,
+      "broughtByAPlayer": {
+        "count": 11,
+        "of": 246,
+        "pct": 4.5,
+        "smallSample": false
+      },
+      "testCompletion": {
+        "count": 118,
+        "of": 164,
+        "pct": 72.0,
+        "smallSample": false
+      },
+      "resultToShare": {
+        "count": 8,
+        "of": 118,
+        "pct": 6.8,
+        "smallSample": false
+      },
+      "resultToDuelLink": {
+        "count": 14,
+        "of": 118,
+        "pct": 11.9,
+        "smallSample": false
+      },
+      "retentionD1": {
+        "count": 8,
+        "of": 204,
+        "pct": 3.9,
+        "smallSample": false
+      },
+      "retentionD7": {
+        "count": 0,
+        "of": 0,
+        "pct": null,
+        "smallSample": true
+      }
+    },
+    "last30Days": {
+      "days": 30.0,
+      "people": 1045,
+      "newPeople": 1006,
+      "broughtByAPlayer": {
+        "count": 49,
+        "of": 1006,
+        "pct": 4.9,
+        "smallSample": false
+      },
+      "testCompletion": {
+        "count": 498,
+        "of": 666,
+        "pct": 74.8,
+        "smallSample": false
+      },
+      "resultToShare": {
+        "count": 26,
+        "of": 491,
+        "pct": 5.3,
+        "smallSample": false
+      },
+      "resultToDuelLink": {
+        "count": 52,
+        "of": 491,
+        "pct": 10.6,
+        "smallSample": false
+      },
+      "retentionD1": {
+        "count": 41,
+        "of": 964,
+        "pct": 4.3,
+        "smallSample": false
+      },
+      "retentionD7": {
+        "count": 5,
+        "of": 743,
+        "pct": 0.7,
+        "smallSample": false
+      }
+    },
+    "previous30Days": {
+      "days": 30.0,
+      "people": 841,
+      "newPeople": 807,
+      "broughtByAPlayer": {
+        "count": 41,
+        "of": 807,
+        "pct": 5.1,
+        "smallSample": false
+      },
+      "testCompletion": {
+        "count": 466,
+        "of": 536,
+        "pct": 86.9,
+        "smallSample": false
+      },
+      "resultToShare": {
+        "count": 35,
+        "of": 463,
+        "pct": 7.6,
+        "smallSample": false
+      },
+      "resultToDuelLink": {
+        "count": 60,
+        "of": 463,
+        "pct": 13.0,
+        "smallSample": false
+      },
+      "retentionD1": {
+        "count": 46,
+        "of": 790,
+        "pct": 5.8,
+        "smallSample": false
+      },
+      "retentionD7": {
+        "count": 3,
+        "of": 610,
+        "pct": 0.5,
+        "smallSample": false
+      }
+    },
+    "last30DaysWeb": {
+      "days": 30.0,
+      "people": 960,
+      "newPeople": 935,
+      "broughtByAPlayer": {
+        "count": 49,
+        "of": 935,
+        "pct": 5.2,
+        "smallSample": false
+      },
+      "testCompletion": {
+        "count": 452,
+        "of": 598,
+        "pct": 75.6,
+        "smallSample": false
+      },
+      "resultToShare": {
+        "count": 24,
+        "of": 446,
+        "pct": 5.4,
+        "smallSample": false
+      },
+      "resultToDuelLink": {
+        "count": 47,
+        "of": 446,
+        "pct": 10.5,
+        "smallSample": false
+      },
+      "retentionD1": null,
+      "retentionD7": null
+    },
+    "last30DaysAndroid": {
+      "days": 30.0,
+      "people": 85,
+      "newPeople": 71,
+      "broughtByAPlayer": {
+        "count": 0,
+        "of": 71,
+        "pct": 0.0,
+        "smallSample": false
+      },
+      "testCompletion": {
+        "count": 46,
+        "of": 68,
+        "pct": 67.6,
+        "smallSample": false
+      },
+      "resultToShare": {
+        "count": 2,
+        "of": 45,
+        "pct": 4.4,
+        "smallSample": false
+      },
+      "resultToDuelLink": {
+        "count": 5,
+        "of": 45,
+        "pct": 11.1,
+        "smallSample": false
+      },
+      "retentionD1": null,
+      "retentionD7": null
+    }
+  },
+  "duel": {
+    "last30Days": {
+      "peopleWhoMadeALink": 53,
+      "guests": 40,
+      "guestsByStateOfTheLink": {
+        "open": {
+          "guests": 17,
+          "joined": 15,
+          "finished": 9
+        },
+        "joined": {
+          "guests": 6,
+          "joined": 6,
+          "finished": 5
+        },
+        "completed": {
+          "guests": 17,
+          "joined": 11,
+          "finished": 10
+        }
+      },
+      "joinsAsFirstGuest": 14,
+      "joinsAsLaterGuest": 18,
+      "guestsWhoFinished": {
+        "count": 24,
+        "of": 40,
+        "pct": 60.0,
+        "smallSample": false
+      },
+      "finishedGuestsWhoMadeTheirOwnLink": {
+        "count": 1,
+        "of": 24,
+        "pct": 4.2,
+        "smallSample": true
+      }
+    },
+    "sinceGroupLink": {
+      "peopleWhoMadeALink": 28,
+      "guests": 32,
+      "guestsByStateOfTheLink": {
+        "open": {
+          "guests": 13,
+          "joined": 12,
+          "finished": 7
+        },
+        "joined": {
+          "guests": 6,
+          "joined": 6,
+          "finished": 5
+        },
+        "completed": {
+          "guests": 13,
+          "joined": 11,
+          "finished": 10
+        }
+      },
+      "joinsAsFirstGuest": 14,
+      "joinsAsLaterGuest": 18,
+      "guestsWhoFinished": {
+        "count": 22,
+        "of": 32,
+        "pct": 68.8,
+        "smallSample": false
+      },
+      "finishedGuestsWhoMadeTheirOwnLink": {
+        "count": 1,
+        "of": 22,
+        "pct": 4.5,
+        "smallSample": true
+      }
+    },
+    "sameLengthBeforeGroupLink": {
+      "peopleWhoMadeALink": 17,
+      "guests": 5,
+      "guestsByStateOfTheLink": {
+        "open": {
+          "guests": 2,
+          "joined": 1,
+          "finished": 1
+        },
+        "joined": {
+          "guests": 0,
+          "joined": 0,
+          "finished": 0
+        },
+        "completed": {
+          "guests": 3,
+          "joined": 0,
+          "finished": 0
+        }
+      },
+      "joinsAsFirstGuest": 0,
+      "joinsAsLaterGuest": 0,
+      "guestsWhoFinished": {
+        "count": 1,
+        "of": 5,
+        "pct": 20.0,
+        "smallSample": true
+      },
+      "finishedGuestsWhoMadeTheirOwnLink": {
+        "count": 0,
+        "of": 1,
+        "pct": 0.0,
+        "smallSample": true
+      }
+    }
+  },
+  "shares": {
+    "last7Days": {
+      "bySurface": {
+        "daily_moral_crime_audience_shared": {
+          "completed_web": 1,
+          "dismissed_android": 5,
+          "dismissed_web": 6
+        },
+        "dilemma_audience_share_clicked": {
+          "completed_web": 8,
+          "dismissed_android": 3,
+          "dismissed_web": 29
+        },
+        "party_room_recap_shared": {
+          "completed_web": 1
+        },
+        "share_card_downloaded:duel": {
+          "completed_web": 1,
+          "dismissed_web": 1
+        },
+        "share_clicked:challenge": {
+          "completed_android": 7,
+          "completed_web": 7,
+          "dismissed_android": 2,
+          "dismissed_web": 1
+        }
+      },
+      "arrivalsByCampaign": {
+        "result_share": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "duel_challenge": {
+          "people": 9,
+          "finishedATest": 0
+        },
+        "duel_rematch": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "duel_compare": {
+          "people": 1,
+          "finishedATest": 1
+        },
+        "ask_the_audience": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "spread_the_guilt": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "party_recap": {
+          "people": 0,
+          "finishedATest": 0
+        }
+      }
+    },
+    "last30Days": {
+      "bySurface": {
+        "daily_moral_crime_audience_shared": {
+          "completed_android": 8,
+          "completed_web": 21,
+          "dismissed_android": 15,
+          "dismissed_web": 21,
+          "failed_android": 1
+        },
+        "dilemma_audience_share_clicked": {
+          "completed_android": 9,
+          "completed_web": 64,
+          "dismissed_android": 18,
+          "dismissed_web": 111
+        },
+        "party_room_recap_shared": {
+          "completed_web": 1
+        },
+        "share_card_downloaded:duel": {
+          "completed_web": 7,
+          "dismissed_web": 4
+        },
+        "share_card_downloaded:stories": {
+          "completed_web": 9,
+          "dismissed_web": 1
+        },
+        "share_clicked:challenge": {
+          "completed_android": 7,
+          "completed_web": 30,
+          "dismissed_android": 2,
+          "dismissed_web": 2
+        }
+      },
+      "arrivalsByCampaign": {
+        "result_share": {
+          "people": 6,
+          "finishedATest": 1
+        },
+        "duel_challenge": {
+          "people": 37,
+          "finishedATest": 5
+        },
+        "duel_rematch": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "duel_compare": {
+          "people": 3,
+          "finishedATest": 2
+        },
+        "ask_the_audience": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "spread_the_guilt": {
+          "people": 0,
+          "finishedATest": 0
+        },
+        "party_recap": {
+          "people": 0,
+          "finishedATest": 0
+        }
+      }
+    }
+  },
+  "entryPoints": {
+    "last30Days": {
+      "search_landing": {
+        "newPeople": 383,
+        "startedPlaying": {
+          "count": 258,
+          "of": 383,
+          "pct": 67.4,
+          "smallSample": false
+        },
+        "finishedATest": {
+          "count": 139,
+          "of": 383,
+          "pct": 36.3,
+          "smallSample": false
+        }
+      },
+      "other_web": {
+        "newPeople": 552,
+        "startedPlaying": {
+          "count": 410,
+          "of": 552,
+          "pct": 74.3,
+          "smallSample": false
+        },
+        "finishedATest": {
+          "count": 305,
+          "of": 552,
+          "pct": 55.3,
+          "smallSample": false
+        }
+      }
+    }
+  },
+  "androidVersionsLast7Days": {
+    "1.13.1": 2,
+    "1.15.0": 15,
+    "1.17.0": 11
+  },
+  "experimentsLast90Days": {
+    "authPromptCopy": [
+      {
+        "variant": "curiosity",
+        "converted": 7,
+        "exposed": 8,
+        "zAgainstMostSeen": null,
+        "enoughPeople": false
+      },
+      {
+        "variant": "urgency",
+        "converted": 2,
+        "exposed": 3,
+        "zAgainstMostSeen": -0.8,
+        "enoughPeople": false
+      },
+      {
+        "variant": "value",
+        "converted": 2,
+        "exposed": 4,
+        "zAgainstMostSeen": -1.41,
+        "enoughPeople": false
+      }
+    ],
+    "homeModeCopy": [
+      {
+        "variant": "direct",
+        "converted": 641,
+        "exposed": 850,
+        "zAgainstMostSeen": -1.7,
+        "enoughPeople": true
+      },
+      {
+        "variant": "hook",
+        "converted": 700,
+        "exposed": 888,
+        "zAgainstMostSeen": null,
+        "enoughPeople": true
+      }
+    ],
+    "partyCreateCopy": [
+      {
+        "variant": "baseline",
+        "converted": 24,
+        "exposed": 88,
+        "zAgainstMostSeen": -0.85,
+        "enoughPeople": true
+      },
+      {
+        "variant": "dramatic",
+        "converted": 39,
+        "exposed": 119,
+        "zAgainstMostSeen": null,
+        "enoughPeople": true
+      }
+    ],
+    "pushDailyPromptCopy": [
+      {
+        "variant": "brief",
+        "converted": 3,
+        "exposed": 42,
+        "zAgainstMostSeen": 0.69,
+        "enoughPeople": true
+      },
+      {
+        "variant": "curiosity",
+        "converted": 2,
+        "exposed": 51,
+        "zAgainstMostSeen": null,
+        "enoughPeople": true
+      },
+      {
+        "variant": "utility",
+        "converted": 4,
+        "exposed": 45,
+        "zAgainstMostSeen": 1.0,
+        "enoughPeople": true
+      }
+    ]
+  },
+  "readingNotes": [
+    "People are browsers or installations, not accounts.",
+    "smallSample means fewer than 30 people: do not decide on it.",
+    "A variant wins only with abs(z) >= 1.96 and enoughPeople on both sides.",
+    "Until 2026-12-18 about 14 new web people a week were our own page speed report (ADR-169).",
+    "Android reports a share as dismissed also when the target does not cover the app, e.g. Copy.",
+    "Duel numbers before 2026-12-18 describe links that worked for one guest only (ADR-170)."
+  ]
+}
